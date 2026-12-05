@@ -16,3 +16,12 @@ All notable changes to this project will be documented in this file.
 - Initial core documentation (`DOCS/` folder).
 - Project README.
 - Initial architecture overview.
+
+### Added (2026-12-04 — Chromatic Drift MVP)
+- `shaders/chromatic_drift.gdshader` — Full-screen post-process RGB channel-splitting shader driven by active channel, wave drift intensity, and impact/phase flash.
+- `scripts/autoload/Global.gd` — Channel enum (`RED`, `GREEN`, `BLUE`), HP/combo/score/wave signals, Android haptic helper (`Input.vibrate_handheld`), and `ConfigFile` high-score persistence (`user://save_data.cfg`).
+- `scripts/entities/player_core.gd` & `scenes/entities/player_core.tscn` — One-thumb relative-drag Prism Core with tap/Space/right-click phase-shifting, motion trail, and phase-graze collision.
+- `scripts/entities/hazard_bar.gd` & `scenes/entities/hazard_bar.tscn` — Color-channel hazard bars (solid when mismatched, translucent hollow wireframe with R/G/B glyph when matched).
+- `scripts/entities/prism_shard.gd` & `scenes/entities/prism_shard.tscn` — Collectible combo/score shards.
+- `scripts/core/wave_spawner.gd` & `scripts/core/arena_backdrop.gd` — Escalating wave patterns and scrolling neon grid with screen shake.
+- `scenes/main/main.tscn` & `scripts/main/main.gd` — Complete MVP loop (Title overlay, HUD, Phase button, Toast feedback, Game Over + Retry).

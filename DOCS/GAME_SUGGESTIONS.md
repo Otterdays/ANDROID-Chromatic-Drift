@@ -60,8 +60,8 @@ Before a mechanic is added, it must pass the **Gemini 3 Flash** "Wow" test:
 ---
 
 ## 📓 Next Steps
-- [ ] Select **one** Tier A idea for the first prototype.
-- [ ] Update `ROADMAP_BARE.md` with the choice.
+- [x] Select **one** Tier A idea for the first prototype. *(Selected: **Chromatic Drift**, 2026-12-04)*
+- [x] Update `ROADMAP_BARE.md` with the choice.
 - [ ] Implement the core "Hook" script in `res://scripts/core/`.
 
 ---

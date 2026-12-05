@@ -67,3 +67,22 @@ Fill sections as decisions land. Keep this file thin until scope is real — exp
 - [GAME_SUGGESTIONS.md](./GAME_SUGGESTIONS.md)
 - [SUMMARY.md](./SUMMARY.md)
 - [ARCHITECTURE.md](./ARCHITECTURE.md)
+
+---
+
+## MVP Lock-In (2026-12-04)
+
+- **Chosen Concept:** **Chromatic Drift** (Tier A — `GAME_SUGGESTIONS.md`)
+- **Product One-Liner:** One-thumb neon arcade survival where you drag to steer and tap to phase-shift between R/G/B color channels as a live chromatic aberration shader splits the world.
+- **Core Loop (v1 MVP):**
+  - Drag anywhere to steer the Prism Core (relative touch/mouse drag + WASD/Arrows fallback).
+  - Tap (or Space/Right-Click) to cycle active channel (`RED` -> `GREEN` -> `BLUE`), triggering a Chromatic Snap shader pulse and Android haptics (`Input.vibrate_handheld()`).
+  - Hazards matching your active channel phase harmlessly through you (+Phase Graze bonus); mismatched hazards damage your 3-pip Shield.
+  - Collect Prism Shards for bonus points and combo multipliers; survive escalating waves.
+  - Title overlay -> Active Play -> Game Over with Best Score persistence (`user://save_data.cfg`) -> Instant Retry.
+- **Non-goals for v1:** No multiplayer, no IAP, no external asset packs (100% procedural/vector + shader visuals), no narrative campaign.
+
+### Decision Log (Appended)
+| Date | Decision | Rationale |
+|------|----------|-----------|
+| 2026-12-04 | Selected **Chromatic Drift** for MVP | Builds directly on `shaders/chromatic_aberration.gdshader`, fits 1080x1920 portrait one-thumb play, and delivers high visual polish with zero external art dependencies. |

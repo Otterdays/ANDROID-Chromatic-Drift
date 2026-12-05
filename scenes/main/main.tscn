@@ -1,6 +1,17 @@
-[gd_scene load_steps=2 format=3 uid="uid://main_scene_001"]
+[gd_scene load_steps=7 format=3 uid="uid://main_scene_001"]
 
-[ext_resource type="Script" path="res://scripts/main/main.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/core/arena_backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/core/wave_spawner.gd" id="3_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player_core.tscn" id="4_player"]
+[ext_resource type="Shader" path="res://shaders/chromatic_drift.gdshader" id="5_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_drift"]
+shader = ExtResource("5_shader")
+shader_parameter/drift_strength = 3.5
+shader_parameter/active_channel = 0
+shader_parameter/scanline_alpha = 0.06
+shader_parameter/flash_amount = 0.0
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,25 +20,241 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_script")
+mouse_filter = 2
+script = ExtResource("1_main")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="ArenaBackdrop" type="Node2D" parent="."]
+script = ExtResource("2_backdrop")
 
-[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer"]
+[node name="WaveSpawner" type="Node2D" parent="."]
+script = ExtResource("3_spawner")
+
+[node name="PlayerCore" parent="." instance=ExtResource("4_player")]
+position = Vector2(540, 1380)
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="ChromaticDriftRect" type="ColorRect" parent="PostProcessLayer"]
+material = SubResource("ShaderMaterial_drift")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="CanvasLayer/CenterContainer"]
-material = SubResource("ShaderMaterial_glow")
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="HUD" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="UILayer/HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 36.0
+offset_top = 44.0
+offset_right = -36.0
+offset_bottom = 152.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="ScoreBox" type="VBoxContainer" parent="UILayer/HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ScoreLabel" type="Label" parent="UILayer/HUD/TopBar/ScoreBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "SCORE 0"
+
+[node name="BestLabel" type="Label" parent="UILayer/HUD/TopBar/ScoreBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.92, 0.85)
+theme_override_font_sizes/font_size = 24
+text = "BEST 0"
+
+[node name="WaveBox" type="VBoxContainer" parent="UILayer/HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WaveLabel" type="Label" parent="UILayer/HUD/TopBar/WaveBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "WAVE 1"
+horizontal_alignment = 1
+
+[node name="ComboLabel" type="Label" parent="UILayer/HUD/TopBar/WaveBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.45, 1)
+theme_override_font_sizes/font_size = 26
+text = "x1 COMBO"
+horizontal_alignment = 1
+
+[node name="HPBox" type="VBoxContainer" parent="UILayer/HUD/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="HPLabel" type="Label" parent="UILayer/HUD/TopBar/HPBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "◆ ◆ ◆"
+horizontal_alignment = 2
+
+[node name="ChannelButton" type="Button" parent="UILayer/HUD"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -132.0
+offset_right = 210.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 34
+text = "PHASE: RED"
+
+[node name="ToastLabel" type="Label" parent="UILayer/HUD"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 178.0
+offset_right = 360.0
+offset_bottom = 228.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 30
+text = ""
+horizontal_alignment = 1
+
+[node name="TitleOverlay" type="PanelContainer" parent="UILayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -410.0
+offset_top = -310.0
+offset_right = 410.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="UILayer/TitleOverlay"]
+layout_mode = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 44
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 44
+
+[node name="VBox" type="VBoxContainer" parent="UILayer/TitleOverlay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="UILayer/TitleOverlay/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
-text = "Loading..."
+text = "CHROMATIC DRIFT"
+horizontal_alignment = 1
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
-shader = ExtResource("2_shader")
-shader_parameter/offset = 2.0
+[node name="SubtitleLabel" type="Label" parent="UILayer/TitleOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.98, 0.92)
+theme_override_font_sizes/font_size = 30
+text = "DRAG anywhere to steer
+TAP (or Space) to shift R / G / B
 
-[ext_resource type="Shader" path="res://shaders/chromatic_aberration.gdshader" id="2_shader"]
+Match a hazard's color to phase safely through it."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TitleBestLabel" type="Label" parent="UILayer/TitleOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.48, 1)
+theme_override_font_sizes/font_size = 32
+text = "BEST: 0"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="UILayer/TitleOverlay/Margin/VBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "START"
+
+[node name="GameOverOverlay" type="PanelContainer" parent="UILayer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -410.0
+offset_top = -280.0
+offset_right = 410.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="UILayer/GameOverOverlay"]
+layout_mode = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 44
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 44
+
+[node name="VBox" type="VBoxContainer" parent="UILayer/GameOverOverlay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="GameOverTitle" type="Label" parent="UILayer/GameOverOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.25, 0.42, 1)
+theme_override_font_sizes/font_size = 62
+text = "SIGNAL LOST"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UILayer/GameOverOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "SCORE: 0  •  WAVE 1"
+horizontal_alignment = 1
+
+[node name="FinalBestLabel" type="Label" parent="UILayer/GameOverOverlay/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.98, 0.9)
+theme_override_font_sizes/font_size = 30
+text = "BEST: 0"
+horizontal_alignment = 1
+
+[node name="NewBestLabel" type="Label" parent="UILayer/GameOverOverlay/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.05, 0.98, 0.62, 1)
+theme_override_font_sizes/font_size = 34
+text = "★ NEW BEST ★"
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="UILayer/GameOverOverlay/Margin/VBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "RETRY"

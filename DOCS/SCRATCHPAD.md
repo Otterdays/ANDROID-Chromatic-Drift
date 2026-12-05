@@ -9,7 +9,7 @@
 - [x] Add Android specific export configurations
 - [x] Integrate "Custom Android Build" template
 - [x] Configure Gradle Nightly version (9.6.0)
-- [ ] Implement a "cutting edge" shader example
+- [x] Implement a "cutting edge" shader example *(Added `shaders/chromatic_drift.gdshader`)*
 - [ ] Setup Android Remote Debug instructions in README
 - [x] Restructure and expand novel game solutions (Gemini 3 Flash)
 - [x] Add high-level deep system game solutions (Gemini 3.1 Pro)
@@ -21,3 +21,8 @@
 4. `replace_file_content` - Restructuring GAME_SUGGESTIONS.md (Gemini 3 Flash improvements)
 5. `write_to_file` - Added DOCS/ROADMAP_BARE.md (fill-as-you-go scaffold)
 5. `replace_file_content` - SUMMARY Quick Links → suggestions + roadmap
+
+## [2026-12-04] MVP Milestone
+- Locked **Chromatic Drift** in `DOCS/ROADMAP_BARE.md` and `DOCS/GAME_SUGGESTIONS.md`.
+- Implemented playable Godot 4.3 vertical-slice MVP (`main.tscn`, `PlayerCore`, `HazardBar`, `PrismShard`, `WaveSpawner`, `ArenaBackdrop`, `chromatic_drift.gdshader`, `Global.gd` persistence & haptics).
+- Next: Open in Godot 4.3 Editor to run/playtest and export/deploy to Android device.
