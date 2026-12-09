@@ -1,16 +1,18 @@
-[gd_scene load_steps=7 format=3 uid="uid://main_scene_001"]
+[gd_scene load_steps=9 format=3 uid="uid://main_scene_001"]
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/core/arena_backdrop.gd" id="2_backdrop"]
 [ext_resource type="Script" path="res://scripts/core/wave_spawner.gd" id="3_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/entities/player_core.tscn" id="4_player"]
 [ext_resource type="Shader" path="res://shaders/chromatic_drift.gdshader" id="5_shader"]
+[ext_resource type="Script" path="res://scripts/core/fx_layer.gd" id="6_fx"]
+[ext_resource type="Script" path="res://scripts/core/sfx.gd" id="7_sfx"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_drift"]
 shader = ExtResource("5_shader")
 shader_parameter/drift_strength = 3.5
 shader_parameter/active_channel = 0
-shader_parameter/scanline_alpha = 0.06
+shader_parameter/scanline_alpha = 0.03
 shader_parameter/flash_amount = 0.0
 
 [node name="Main" type="Control"]
@@ -23,14 +25,22 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_main")
 
-[node name="ArenaBackdrop" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="."]
+
+[node name="ArenaBackdrop" type="Node2D" parent="World"]
 script = ExtResource("2_backdrop")
 
-[node name="WaveSpawner" type="Node2D" parent="."]
+[node name="WaveSpawner" type="Node2D" parent="World"]
 script = ExtResource("3_spawner")
 
-[node name="PlayerCore" parent="." instance=ExtResource("4_player")]
+[node name="PlayerCore" parent="World" instance=ExtResource("4_player")]
 position = Vector2(540, 1380)
+
+[node name="FxLayer" type="Node2D" parent="World"]
+script = ExtResource("6_fx")
+
+[node name="SfxBank" type="Node" parent="."]
+script = ExtResource("7_sfx")
 
 [node name="PostProcessLayer" type="CanvasLayer" parent="."]
 layer = 10
@@ -111,10 +121,11 @@ mouse_filter = 2
 [node name="HPLabel" type="Label" parent="UILayer/HUD/TopBar/HPBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 38
-text = "◆ ◆ ◆"
+text = "SHIELD III"
 horizontal_alignment = 2
 
-[node name="ChannelButton" type="Button" parent="UILayer/HUD"]
+[node name="ChannelButton" type="Label" parent="UILayer/HUD"]
+mouse_filter = 2
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -128,7 +139,7 @@ offset_bottom = -48.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_font_sizes/font_size = 34
-text = "PHASE: RED"
+text = "PHASE: RED - TRIANGLE"
 
 [node name="ToastLabel" type="Label" parent="UILayer/HUD"]
 layout_mode = 1
@@ -151,9 +162,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -410.0
-offset_top = -310.0
+offset_top = -480.0
 offset_right = 410.0
-offset_bottom = 310.0
+offset_bottom = 480.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -207,9 +218,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -410.0
-offset_top = -280.0
+offset_top = -350.0
 offset_right = 410.0
-offset_bottom = 280.0
+offset_bottom = 350.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -235,7 +246,7 @@ horizontal_alignment = 1
 [node name="FinalScoreLabel" type="Label" parent="UILayer/GameOverOverlay/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "SCORE: 0  •  WAVE 1"
+text = "SCORE: 0 | WAVE 1"
 horizontal_alignment = 1
 
 [node name="FinalBestLabel" type="Label" parent="UILayer/GameOverOverlay/Margin/VBox"]
@@ -250,7 +261,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.05, 0.98, 0.62, 1)
 theme_override_font_sizes/font_size = 34
-text = "★ NEW BEST ★"
+text = "NEW BEST!"
 horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="UILayer/GameOverOverlay/Margin/VBox"]

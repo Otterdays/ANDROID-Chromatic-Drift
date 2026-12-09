@@ -26,3 +26,8 @@
 - Locked **Chromatic Drift** in `DOCS/ROADMAP_BARE.md` and `DOCS/GAME_SUGGESTIONS.md`.
 - Implemented playable Godot 4.3 vertical-slice MVP (`main.tscn`, `PlayerCore`, `HazardBar`, `PrismShard`, `WaveSpawner`, `ArenaBackdrop`, `chromatic_drift.gdshader`, `Global.gd` persistence & haptics).
 - Next: Open in Godot 4.3 Editor to run/playtest and export/deploy to Android device.
+
+## [2026-12-09] Delusional Juice Pass
+- Spawned 4 MAX research agents (visual spectacle, fun loop, main-menu UX, adversarial audit) and shipped the coherent subset in one pass.
+- Biggest correctness win from audit: collision now polls overlaps per physics tick with shift-grace (was enter-only — shifting inside a bar or camping after invuln expiry never re-resolved).
+- Next: playtest in Godot 4.3 (F5), device smoke test (drag distance, gate gaps, thermal), then consider CPUParticles tracer + original music loop.
