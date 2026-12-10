@@ -8,8 +8,8 @@ class_name ArenaBackdrop
 const WIDTH: float = 1080.0
 const HEIGHT: float = 1920.0
 const GRID_STEP: float = 120.0
-const STAR_COUNT: int = 90
-const STREAK_COUNT: int = 18
+const STAR_COUNT: int = 72
+const STREAK_COUNT: int = 14
 
 var _scroll_y: float = 0.0
 var _shake_strength: float = 0.0
@@ -26,7 +26,7 @@ func _ready() -> void:
 	for i in range(STAR_COUNT):
 		_star_x.append(rng.randf_range(0.0, WIDTH))
 		_star_y.append(rng.randf_range(0.0, HEIGHT))
-		_star_s.append(rng.randf_range(1.2, 3.2))
+		_star_s.append(rng.randf_range(1.6, 3.6))
 	for i in range(STREAK_COUNT):
 		_streak_x.append(rng.randf_range(0.0, WIDTH))
 
@@ -64,7 +64,7 @@ func _draw() -> void:
 	# --- Vertical gradient void (24 strips), tinted by active channel ---
 	var top_col := Color(0.045, 0.05, 0.11, 1.0).lerp(channel_col, 0.10)
 	var bot_col := Color(0.015, 0.02, 0.045, 1.0).lerp(channel_col, 0.05)
-	var strips: int = 24
+	var strips: int = 14
 	var strip_h: float = (HEIGHT + 80.0) / float(strips)
 	for i in range(strips):
 		var t: float = float(i) / float(strips - 1)
@@ -76,7 +76,7 @@ func _draw() -> void:
 		var band_col := channel_col
 		var other: Color = Global.get_channel_color((Global.active_channel + b + 1) % 3)
 		band_col = band_col.lerp(other, float(b) * 0.35)
-		band_col.a = 0.055 - float(b) * 0.012
+		band_col.a = 0.075 - float(b) * 0.018
 		var base_y: float = 260.0 + float(b) * 520.0
 		var pts := PackedVector2Array()
 		var x: float = -60.0
@@ -87,7 +87,7 @@ func _draw() -> void:
 		var rev := PackedVector2Array(pts)
 		rev.reverse()
 		for p in rev:
-			pts.append(p + Vector2(0.0, 110.0))
+			pts.append(p + Vector2(0.0, 128.0))
 		draw_colored_polygon(pts, band_col)
 
 	# --- Twinkling starfield ---
@@ -103,46 +103,46 @@ func _draw() -> void:
 
 	# --- Horizon glow where hazards pour in ---
 	for i in range(6):
-		var ga: float = 0.14 * (1.0 - float(i) / 6.0)
+		var ga: float = 0.09 * (1.0 - float(i) / 6.0)
 		var gcol := Color(channel_col.r, channel_col.g, channel_col.b, ga)
 		draw_rect(Rect2(-40.0, -40.0 + float(i) * 34.0, WIDTH + 80.0, 34.0), gcol, true)
 
 	# --- Scrolling grid ---
-	var line_col := Color(0.45, 0.55, 0.90, 0.10)
+	var line_col := Color(0.45, 0.55, 0.90, 0.17)
 	var gx: float = 0.0
 	while gx <= WIDTH:
-		draw_line(Vector2(gx, 0.0), Vector2(gx, HEIGHT), line_col, 1.5)
+		draw_line(Vector2(gx, 0.0), Vector2(gx, HEIGHT), line_col, 2.0)
 		gx += GRID_STEP
-	var major_col := Color(0.45, 0.55, 0.90, 0.16)
+	var major_col := Color(0.45, 0.55, 0.90, 0.24)
 	gx = 0.0
 	while gx <= WIDTH:
-		draw_line(Vector2(gx, 0.0), Vector2(gx, HEIGHT), major_col, 2.5)
+		draw_line(Vector2(gx, 0.0), Vector2(gx, HEIGHT), major_col, 3.0)
 		gx += GRID_STEP * 3.0
 	var gy: float = _scroll_y
 	while gy <= HEIGHT:
-		draw_line(Vector2(0.0, gy), Vector2(WIDTH, gy), line_col, 1.5)
+		draw_line(Vector2(0.0, gy), Vector2(WIDTH, gy), line_col, 2.0)
 		gy += GRID_STEP
 
 	# --- Dashed lane guides (3-lane readability) ---
-	var lane_col := Color(1.0, 1.0, 1.0, 0.10)
+	var lane_col := Color(1.0, 1.0, 1.0, 0.19)
 	for lane_x in [360.0, 720.0]:
-		var dash_y: float = -40.0 + fmod(_scroll_y * 2.0, 96.0)
+		var dash_y: float = -40.0 + fmod(_scroll_y * 2.0, 110.0)
 		while dash_y < HEIGHT:
-			draw_line(Vector2(lane_x, dash_y), Vector2(lane_x, dash_y + 52.0), lane_col, 3.0)
-			dash_y += 96.0
+			draw_line(Vector2(lane_x, dash_y), Vector2(lane_x, dash_y + 64.0), lane_col, 3.5)
+			dash_y += 110.0
 
 	# --- Fever / high-wave speed streaks ---
 	if Global.fever_active or Global.level >= 4:
-		var streak_col := Color(1.0, 1.0, 1.0, 0.10)
+		var streak_col := Color(1.0, 1.0, 1.0, 0.13)
 		for i in range(STREAK_COUNT):
 			var len_y: float = 120.0 + float(i % 4) * 45.0
 			var yy2: float = fmod(float(i) * 240.0 + _time * 1500.0, HEIGHT + 300.0) - 150.0
 			draw_line(Vector2(_streak_x[i], yy2), Vector2(_streak_x[i], yy2 + len_y),
-				streak_col, 3.0)
+				streak_col, 3.5)
 
 	# --- Low-HP danger edges ---
 	if Global.is_playing and Global.hp == 1:
-		var pulse: float = 0.10 + 0.08 * sin(_time * 6.0)
+		var pulse: float = 0.13 + 0.07 * sin(_time * 6.0)
 		var dcol := Color(1.0, 0.12, 0.22, pulse)
-		draw_rect(Rect2(-40.0, 0.0, 46.0, HEIGHT), dcol, true)
-		draw_rect(Rect2(WIDTH - 6.0, 0.0, 46.0, HEIGHT), dcol, true)
+		draw_rect(Rect2(0.0, 0.0, 14.0, HEIGHT), dcol, true)
+		draw_rect(Rect2(WIDTH - 14.0, 0.0, 14.0, HEIGHT), dcol, true)

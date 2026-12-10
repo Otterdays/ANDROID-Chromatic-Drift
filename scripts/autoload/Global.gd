@@ -23,13 +23,13 @@ enum Channel {
 
 const SAVE_PATH: String = "user://save_data.cfg"
 const MAX_HP: int = 3
-const COMBO_WINDOW: float = 6.0
-const COMBO_STEP_TIME: float = 0.6
-const FEVER_DURATION: float = 6.0
+const COMBO_WINDOW: float = 4.5
+const COMBO_STEP_TIME: float = 0.85
+const FEVER_DURATION: float = 5.0
 const MAGNET_DURATION: float = 8.0
 const MAX_COMBO: int = 8
 const CHAIN_LENGTH: int = 5
-const CHAIN_WINDOW: float = 2.5
+const CHAIN_WINDOW: float = 1.8
 
 const CHANNEL_COLORS: Dictionary = {
 	Channel.RED: Color(1.0, 0.18, 0.42, 1.0),    # Neon Crimson
@@ -99,6 +99,7 @@ var shake_on: bool = true
 var sound_on: bool = true
 var reduced_flash: bool = false
 var shader_on: bool = true
+var music_on: bool = true
 
 
 func _ready() -> void:
@@ -137,7 +138,7 @@ func _process(delta: float) -> void:
 			fever_meter = 0.0
 			signal_fever_changed.emit(false)
 	else:
-		fever_meter = maxf(fever_meter - delta * 5.0, 0.0)
+		fever_meter = maxf(fever_meter - delta * 7.0, 0.0)
 
 	if magnet_time_left > 0.0:
 		magnet_time_left = maxf(magnet_time_left - delta, 0.0)
@@ -178,7 +179,7 @@ func reset_game() -> void:
 
 func get_score_mult() -> int:
 	if fever_active:
-		return mini(combo + 2, 10)
+		return mini(combo * 2, 10)
 	return combo
 
 
@@ -224,7 +225,7 @@ func reset_combo() -> void:
 
 func add_fever(amount: float) -> void:
 	if fever_active:
-		fever_time_left = minf(fever_time_left + amount * 0.02, FEVER_DURATION)
+		fever_time_left = minf(fever_time_left + amount * 0.015, FEVER_DURATION)
 		return
 	fever_meter = minf(fever_meter + amount, 100.0)
 	if fever_meter >= 100.0:
@@ -300,7 +301,7 @@ func apply_damage(amount: int = 1) -> void:
 		fever_active = false
 		fever_time_left = 0.0
 		signal_fever_changed.emit(false)
-	fever_meter = maxf(fever_meter - 60.0, 0.0)
+	fever_meter = maxf(fever_meter - 45.0, 0.0)
 	signal_hp_changed.emit(hp, MAX_HP)
 	trigger_haptic(65)
 	if hp <= 0:
@@ -381,6 +382,7 @@ func save_progress() -> void:
 	config.set_value("settings", "sound", sound_on)
 	config.set_value("settings", "reduced_flash", reduced_flash)
 	config.set_value("settings", "shader", shader_on)
+	config.set_value("settings", "music", music_on)
 	config.save(SAVE_PATH)
 
 
@@ -402,6 +404,7 @@ func load_progress() -> void:
 		sound_on = bool(config.get_value("settings", "sound", true))
 		reduced_flash = bool(config.get_value("settings", "reduced_flash", false))
 		shader_on = bool(config.get_value("settings", "shader", true))
+		music_on = bool(config.get_value("settings", "music", true))
 	signal_high_score_changed.emit(high_score)
 
 

@@ -20,3 +20,7 @@
 - [ ] Phase 2: Android Export Pipeline
 - [ ] Phase 3: Game Mechanics & Prototypes
 - [ ] Phase 4: Theme & Polish
+
+## [2026-12-10] Status correction
+- Chromatic Drift is playable end-to-end (render-verified in-engine): attract menu, PLAYING/PAUSED/GAMEOVER flow, daily seed, settings (incl. music), stats, onboarding, generative music + synth SFX.
+- Supersedes the Phase 0/1 checklist above. Current tasks: DOCS/SCRATCHPAD.md.

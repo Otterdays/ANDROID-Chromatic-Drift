@@ -5,15 +5,16 @@ class_name FxLayer
 ## score popups, and ambient menu sparkles. All code-drawn, zero assets.
 ## Hard caps keep draw calls tiny on mobile.
 
-const MAX_PARTICLES: int = 260
+const MAX_PARTICLES: int = 180
 const MAX_RINGS: int = 16
-const MAX_POPUPS: int = 24
+const MAX_POPUPS: int = 14
 
 var _particles: Array = []
 var _rings: Array = []
 var _popups: Array = []
 var _ambient_timer: float = 0.0
 var _time: float = 0.0
+var _font: Font = null
 
 
 func burst(pos: Vector2, color: Color, count: int = 14, speed: float = 380.0,
@@ -52,7 +53,7 @@ func popup(pos: Vector2, text: String, color: Color) -> void:
 	if _popups.size() >= MAX_POPUPS:
 		_popups.remove_at(0)
 	_popups.append({
-		"pos": pos + Vector2(randf_range(-14.0, 14.0), -30.0),
+		"pos": pos + Vector2(randf_range(-32.0, 32.0), -20.0 - float(_popups.size() % 4) * 46.0),
 		"text": text,
 		"color": color,
 		"life": 0.95,
@@ -66,6 +67,10 @@ func clear_all() -> void:
 	_popups.clear()
 
 
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+
+
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	if Global.is_paused:
@@ -76,7 +81,7 @@ func _process(delta: float) -> void:
 	if not Global.is_playing:
 		_ambient_timer -= delta
 		if _ambient_timer <= 0.0 and _particles.size() < MAX_PARTICLES:
-			_ambient_timer = 0.09
+			_ambient_timer = 0.13
 			var col: Color = Global.get_channel_color(randi() % 3)
 			col.a = 0.7
 			_particles.append({
@@ -118,13 +123,13 @@ func _process(delta: float) -> void:
 			_popups.remove_at(i)
 			continue
 		p["life"] = p_life
-		p["pos"] = (p["pos"] as Vector2) + Vector2(0.0, -95.0) * delta
+		p["pos"] = (p["pos"] as Vector2) + Vector2(0.0, -135.0) * delta
 
 	queue_redraw()
 
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = _font
 
 	for p in _particles:
 		var d: Dictionary = p
@@ -146,15 +151,16 @@ func _draw() -> void:
 	for p in _popups:
 		var d: Dictionary = p
 		var frac: float = clampf(float(d["life"]) / float(d["max_life"]), 0.0, 1.0)
-		var pop: float = 1.0 + 0.35 * clampf((frac - 0.88) * 8.0, 0.0, 1.0)
-		var font_size: int = int(36.0 * pop)
+		var pop: float = 1.0 + 0.22 * clampf((frac - 0.88) * 8.0, 0.0, 1.0)
+		var font_size: int = int(34.0 * pop)
 		var text: String = String(d["text"])
 		var pos: Vector2 = d["pos"]
 		var tw: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 		var col: Color = d["color"]
+		col = col.lerp(Color.WHITE, 0.15)
 		col.a = minf(frac * 2.0, 1.0)
-		var shadow := Color(0.0, 0.0, 0.05, col.a * 0.75)
-		draw_string(font, Vector2(pos.x - tw * 0.5 + 3.0, pos.y + 3.0), text,
+		var shadow := Color(0.0, 0.0, 0.05, col.a * 0.85)
+		draw_string(font, Vector2(pos.x - tw * 0.5 + 4.0, pos.y + 4.0), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, shadow)
 		draw_string(font, Vector2(pos.x - tw * 0.5, pos.y), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, col)

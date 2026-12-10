@@ -12,7 +12,7 @@
 shader = ExtResource("5_shader")
 shader_parameter/drift_strength = 3.5
 shader_parameter/active_channel = 0
-shader_parameter/scanline_alpha = 0.03
+shader_parameter/scanline_alpha = 0.02
 shader_parameter/flash_amount = 0.0
 
 [node name="Main" type="Control"]
@@ -90,8 +90,8 @@ text = "SCORE 0"
 
 [node name="BestLabel" type="Label" parent="UILayer/HUD/TopBar/ScoreBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.76, 0.92, 0.85)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.88, 0.92, 1.0, 1.0)
+theme_override_font_sizes/font_size = 26
 text = "BEST 0"
 
 [node name="WaveBox" type="VBoxContainer" parent="UILayer/HUD/TopBar"]
@@ -177,7 +177,7 @@ theme_override_constants/margin_bottom = 44
 
 [node name="VBox" type="VBoxContainer" parent="UILayer/TitleOverlay/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 20
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="UILayer/TitleOverlay/Margin/VBox"]
@@ -190,10 +190,8 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.86, 0.98, 0.92)
 theme_override_font_sizes/font_size = 30
-text = "DRAG anywhere to steer
-TAP (or Space) to shift R / G / B
-
-Match a hazard's color to phase safely through it."
+text = "DRAG to steer - TAP to shift your shape
+Match the shape - hollow bars are safe to phase through."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -205,7 +203,7 @@ text = "BEST: 0"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="UILayer/TitleOverlay/Margin/VBox"]
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
 text = "START"
@@ -218,9 +216,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -410.0
-offset_top = -350.0
+offset_top = -470.0
 offset_right = 410.0
-offset_bottom = 350.0
+offset_bottom = 470.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -265,7 +263,7 @@ text = "NEW BEST!"
 horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="UILayer/GameOverOverlay/Margin/VBox"]
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
 text = "RETRY"

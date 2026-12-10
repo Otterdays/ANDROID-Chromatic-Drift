@@ -31,3 +31,8 @@
 - Spawned 4 MAX research agents (visual spectacle, fun loop, main-menu UX, adversarial audit) and shipped the coherent subset in one pass.
 - Biggest correctness win from audit: collision now polls overlaps per physics tick with shift-grace (was enter-only — shifting inside a bar or camping after invuln expiry never re-resolved).
 - Next: playtest in Godot 4.3 (F5), device smoke test (drag distance, gate gaps, thermal), then consider CPUParticles tracer + original music loop.
+
+## [2026-12-10] Refine Pass (render-verified)
+- Rendered the game in-engine (Godot 4.8-rc1 at `game-tools/`): menu attract, settings/how pages, and live gameplay all capture with zero script errors.
+- 4 MAX refine agents (audio/balance/visual/UX) fed the tuning + polish shipped in the refine commit. Audio agent's detailed plan handle expired before retrieval; music shipped per the standard sine-table loop design and is live in captures' settings (MUSIC toggle).
+- Next: device playtest (feel of 1.08 drag / tap window, OLED gradient banding check at 14 strips, tall-aspect letterbox check).

@@ -17,7 +17,7 @@ A one-thumb neon arcade survival game for Android built with **Godot 4.3**, **GD
 - **Daily seed** run: same date hash every day, best daily score tracked.
 - **Pause** via button, `Esc`/`P`, or app focus-out. Game over shows score breakdown (wave/grazes/prisms/time/max combo) + Copy Score to clipboard.
 - **First-run onboarding:** 3 non-blocking hint steps (steer -> tap-shift -> graze) with a SKIP button.
-- Juice: trauma world-shake, hitstop/death slow-mo, particle bursts/shockwave rings/floating score popups, synthesized code-generated SFX (zero audio assets), wave banners, survival tick, layered aurora/starfield backdrop, and a shader with tint wash, vignette, low-HP danger pulse, fever speed-lines, and damage glitch.
+- Juice: trauma world-shake, hitstop/death slow-mo, particle bursts/shockwave rings/floating score popups, synthesized code-generated SFX and a generative synthwave music loop (zero audio assets), wave banners, survival tick, layered aurora/starfield backdrop, and a shader with tint wash, vignette, low-HP danger pulse, fever speed-lines, and damage glitch.
 
 ## Getting Started
 - See [DOCS/SUMMARY.md](./DOCS/SUMMARY.md) for project status.
@@ -28,4 +28,5 @@ A one-thumb neon arcade survival game for Android built with **Godot 4.3**, **GD
 - **One-Click Deploy:** Connect your Android device via USB and click the Android icon in the top right of the Godot Editor.
 - **Remote Debugging:** Enable `Deploy with Remote Debug` in the `Project -> Export` menu to see GDScript errors and prints from your device in the editor console.
 - **Logcat:** Use `adb logcat -s godot` to view engine-level logs from the device.
+- **Pause:** Esc/P, the on-screen PAUSE button, Android Back, or switching apps auto-pauses (progress saves on focus-out).
 - Touch emulation is disabled in `project.godot` so Android drags do not double-fire as mouse motion.

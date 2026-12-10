@@ -127,7 +127,7 @@ func _draw_shape_repeats(rect: Rect2, col: Color) -> void:
 		var c := Vector2(float(i) * 170.0, 0.0)
 		if c.x < rect.position.x + 34.0 or c.x > rect.position.x + rect.size.x - 34.0:
 			continue
-		draw_colored_polygon(_shape_points(c, 9.0), col)
+		draw_colored_polygon(_shape_points(c, 11.0), col)
 
 
 func _draw() -> void:
@@ -138,12 +138,12 @@ func _draw() -> void:
 
 	if is_phased:
 		var fill_col := col
-		fill_col.a = (0.07 + _graze_flash * 0.28) * spawn_frac
+		fill_col.a = (0.14 + _graze_flash * 0.32) * spawn_frac
 		draw_rect(rect, fill_col, true)
 		var border_col := col
-		border_col.a = (0.45 + _graze_flash * 0.55) * spawn_frac
-		var dash: float = 20.0
-		var gap: float = 13.0
+		border_col.a = minf(0.78 + _graze_flash * 0.22, 1.0) * spawn_frac
+		var dash: float = 26.0
+		var gap: float = 12.0
 		var x0: float = rect.position.x
 		var x1: float = rect.position.x + rect.size.x
 		var y0: float = rect.position.y
@@ -151,30 +151,30 @@ func _draw() -> void:
 		var sx: float = x0
 		while sx < x1:
 			var ex: float = minf(sx + dash, x1)
-			draw_line(Vector2(sx, y0), Vector2(ex, y0), border_col, 3.0)
-			draw_line(Vector2(sx, y1), Vector2(ex, y1), border_col, 3.0)
+			draw_line(Vector2(sx, y0), Vector2(ex, y0), border_col, 4.5)
+			draw_line(Vector2(sx, y1), Vector2(ex, y1), border_col, 4.5)
 			sx += dash + gap
 		var sy: float = y0
 		while sy < y1:
 			var ey: float = minf(sy + dash, y1)
-			draw_line(Vector2(x0, sy), Vector2(x0, ey), border_col, 3.0)
-			draw_line(Vector2(x1, sy), Vector2(x1, ey), border_col, 3.0)
+			draw_line(Vector2(x0, sy), Vector2(x0, ey), border_col, 4.5)
+			draw_line(Vector2(x1, sy), Vector2(x1, ey), border_col, 4.5)
 			sy += dash + gap
 		if _graze_flash > 0.05:
 			var flash_col := col
-			flash_col.a = _graze_flash * 0.7
-			draw_rect(rect.grow(5.0), flash_col, false, 2.5)
+			flash_col.a = _graze_flash * 0.85
+			draw_rect(rect.grow(6.0), flash_col, false, 3.5)
 		var chev_col := col
-		chev_col.a = 0.45 * spawn_frac
+		chev_col.a = 0.62 * spawn_frac
 		_draw_chevrons(rect, chev_col)
 		var rep_col := col
-		rep_col.a = 0.55 * spawn_frac
+		rep_col.a = 0.80 * spawn_frac
 		_draw_shape_repeats(rect, rep_col)
 	else:
 		var pulse: float = 0.5 + 0.5 * sin(_age * 10.0)
 		var glow_rect := rect.grow(7.0 + pulse * 3.0)
 		var glow_col := col
-		glow_col.a = (0.16 + pulse * 0.10) * spawn_frac
+		glow_col.a = (0.12 + pulse * 0.07) * spawn_frac
 		draw_rect(glow_rect, glow_col, true)
 		var fill := col
 		fill.a = spawn_frac
@@ -185,7 +185,7 @@ func _draw() -> void:
 			var core_col := col.darkened(0.28)
 			core_col.a = spawn_frac
 			draw_rect(core_rect, core_col, true)
-		draw_rect(rect, Color(1.0, 1.0, 1.0, 0.85 * spawn_frac), false, 2.5)
+		draw_rect(rect, Color(1.0, 1.0, 1.0, 0.92 * spawn_frac), false, 3.0)
 		var chev_col := Color(0.02, 0.02, 0.06, 0.55 * spawn_frac)
 		_draw_chevrons(rect, chev_col)
 		var rep_col := Color(1.0, 1.0, 1.0, 0.75 * spawn_frac)
@@ -208,18 +208,18 @@ func _draw() -> void:
 		draw_line(Vector2(rx, cy), Vector2(rx - 8.0, cy + 10.0), mcol, 3.5)
 
 	# Shape-coded badge with letter (readable at speed, color-independent)
-	var badge_r: float = 18.0
+	var badge_r: float = 20.0
 	var shape_pts: PackedVector2Array = _shape_points(Vector2.ZERO, badge_r + 6.0)
 	var shape_col := col
 	shape_col.a = spawn_frac
 	draw_colored_polygon(shape_pts, shape_col)
 	var badge_bg := Color(0.03, 0.03, 0.08, 0.88 * spawn_frac)
 	if is_phased:
-		badge_bg.a = 0.45 * spawn_frac
+		badge_bg.a = 0.85 * spawn_frac
 	draw_circle(Vector2.ZERO, badge_r, badge_bg)
 	if _font:
 		var tag: String = Global.get_channel_tag(channel)
-		var text_col: Color = col if is_phased else Color.WHITE
+		var text_col: Color = Color.WHITE
 		text_col.a = spawn_frac
 		draw_string(_font, Vector2(-bar_size.x * 0.5, 9.5), tag,
 			HORIZONTAL_ALIGNMENT_CENTER, bar_size.x, 26, text_col)

@@ -6,6 +6,7 @@ config_version=5
 [application]
 
 config/name="Chromatic Drift"
+config/description="One-thumb neon arcade: drift, shift shape, phase through hollow bars, chase FEVER."
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.3", "Vulkan Mobile")
 config/icon="res://icon.svg"
@@ -16,6 +17,7 @@ window/size/viewport_width=1080
 window/size/viewport_height=1920
 window/stretch/mode="canvas_items"
 window/handheld/orientation=1
+window/stretch/aspect="keep"
 
 [input_devices]
 

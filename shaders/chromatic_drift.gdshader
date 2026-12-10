@@ -7,14 +7,14 @@ shader_type canvas_item;
 // FEVER gold wash, damage glitch, and a tinted flash. Still exactly 3 taps.
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
-uniform float drift_strength : hint_range(0.0, 30.0) = 3.5;
+uniform float drift_strength : hint_range(0.0, 30.0) = 2.5;
 uniform int active_channel : hint_range(0, 2) = 0;
-uniform float scanline_alpha : hint_range(0.0, 0.4) = 0.06;
+uniform float scanline_alpha : hint_range(0.0, 0.4) = 0.02;
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 flash_tint : source_color = vec3(1.0);
 uniform vec3 active_color : source_color = vec3(1.0, 0.18, 0.42);
-uniform float tint_amount : hint_range(0.0, 0.5) = 0.06;
-uniform float vignette_strength : hint_range(0.0, 0.8) = 0.35;
+uniform float tint_amount : hint_range(0.0, 0.5) = 0.045;
+uniform float vignette_strength : hint_range(0.0, 0.8) = 0.24;
 uniform float danger_pulse : hint_range(0.0, 1.0) = 0.0;
 uniform float fever_glow : hint_range(0.0, 1.0) = 0.0;
 uniform float speed_lines : hint_range(0.0, 1.0) = 0.0;
@@ -29,7 +29,7 @@ void fragment() {
 	vec2 shift = (vec2(1.0, 0.25) + radial * dist * 2.0) * px * drift_strength * breathe;
 
 	// Damage glitch: horizontal row jitter, scaled by flash.
-	vec2 glitch = vec2(sin(SCREEN_UV.y * 220.0 + TIME * 80.0), 0.0) * px * glitch_amount * 22.0;
+	vec2 glitch = vec2(sin(SCREEN_UV.y * 220.0 + TIME * 80.0), 0.0) * px * glitch_amount * 9.0;
 
 	vec2 r_offset = (active_channel == 0 ? vec2(0.0) : shift) + glitch;
 	vec2 g_offset = (active_channel == 1 ? vec2(0.0) : -shift * 0.5) + glitch * 0.6;
@@ -58,10 +58,10 @@ void fragment() {
 	// Vertical speed streaks (stronger far from center).
 	float lines = smoothstep(0.72, 1.0, sin(SCREEN_UV.x * 260.0) * 0.5 + 0.5);
 	float flow = 0.5 + 0.5 * sin(dist * 40.0 - TIME * 14.0);
-	col += active_color * lines * flow * smoothstep(0.3, 0.95, dist) * speed_lines * 0.30;
+	col += active_color * lines * flow * smoothstep(0.3, 0.95, dist) * speed_lines * 0.22;
 
 	// FEVER gold wash.
-	col = mix(col, col * vec3(1.28, 1.08, 0.52) + vec3(0.07, 0.045, 0.0), fever_glow * 0.4);
+	col = mix(col, col * vec3(1.28, 1.08, 0.52) + vec3(0.07, 0.045, 0.0), fever_glow * 0.32);
 
 	// Brief tinted flash on channel snap / damage.
 	col = mix(col, flash_tint, flash_amount * 0.22);

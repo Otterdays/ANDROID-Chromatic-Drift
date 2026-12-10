@@ -89,8 +89,9 @@ func _draw() -> void:
 
 	# Halo
 	var halo := col
-	halo.a = 0.16 + pulse * 0.10
+	halo.a = 0.055 + pulse * 0.035
 	draw_circle(Vector2.ZERO, 30.0 + pulse * 5.0, halo)
+	draw_arc(Vector2.ZERO, 24.0 + pulse * 2.0, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.28), 2.5)
 
 	match kind:
 		KIND_HEAL:
@@ -107,10 +108,10 @@ func _draw() -> void:
 	# Orbiting sparkles
 	for i in range(3):
 		var a: float = _angle * 1.7 + float(i) * TAU / 3.0
-		var sp: Vector2 = Vector2(cos(a), sin(a)) * 34.0
+		var sp: Vector2 = Vector2(cos(a), sin(a)) * 40.0
 		var scol := col
-		scol.a = 0.8
-		draw_circle(sp, 3.0, scol)
+		scol.a = 0.9
+		draw_circle(sp, 3.5, scol)
 
 
 func _diamond_pts(radius: float, angle: float) -> PackedVector2Array:
@@ -123,20 +124,20 @@ func _diamond_pts(radius: float, angle: float) -> PackedVector2Array:
 
 
 func _draw_normal(col: Color) -> void:
-	var pts: PackedVector2Array = _diamond_pts(21.0, _angle)
+	var pts: PackedVector2Array = _diamond_pts(24.0, _angle)
 	draw_colored_polygon(pts, col)
-	var inner: PackedVector2Array = _diamond_pts(11.0, _angle)
-	draw_colored_polygon(inner, Color(1.0, 1.0, 1.0, 0.85))
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color.WHITE, 3.0)
-	draw_circle(Vector2.ZERO, 4.0, Color.WHITE)
+	var inner: PackedVector2Array = _diamond_pts(10.0, _angle)
+	draw_colored_polygon(inner, Color(1.0, 1.0, 1.0, 0.95))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color.WHITE, 3.5)
+	draw_circle(Vector2.ZERO, 5.0, Color.WHITE)
 
 
 func _draw_heal(col: Color) -> void:
 	draw_circle(Vector2.ZERO, 20.0, col)
-	draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 32, Color.WHITE, 3.5)
+	draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 32, Color.WHITE, 4.5)
 	var dark := Color(0.03, 0.10, 0.05, 0.9)
-	draw_rect(Rect2(-5.0, -13.0, 10.0, 26.0), dark, true)
-	draw_rect(Rect2(-13.0, -5.0, 26.0, 10.0), dark, true)
+	draw_rect(Rect2(-5.5, -14.0, 11.0, 28.0), dark, true)
+	draw_rect(Rect2(-14.0, -5.5, 28.0, 11.0), dark, true)
 
 
 func _draw_magnet(col: Color) -> void:
@@ -150,7 +151,7 @@ func _draw_magnet(col: Color) -> void:
 
 func _draw_chrono(col: Color) -> void:
 	draw_circle(Vector2.ZERO, 19.0, col)
-	draw_arc(Vector2.ZERO, 19.0, 0.0, TAU, 36, Color.WHITE, 3.5)
+	draw_arc(Vector2.ZERO, 19.0, 0.0, TAU, 36, Color.WHITE, 4.5)
 	var dark := Color(0.08, 0.05, 0.14, 0.95)
 	var hand_a: float = _angle * 0.7
 	draw_line(Vector2.ZERO, Vector2(cos(hand_a), sin(hand_a)) * 11.0, dark, 4.0)
@@ -162,8 +163,8 @@ func _draw_nova(col: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in range(8):
 		var a: float = _angle * 0.8 + float(i) * TAU / 8.0
-		var r: float = 24.0 if i % 2 == 0 else 10.0
+		var r: float = 27.0 if i % 2 == 0 else 12.0
 		pts.append(Vector2(cos(a), sin(a)) * r)
 	draw_colored_polygon(pts, col)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color.WHITE, 3.0)
-	draw_circle(Vector2.ZERO, 6.0, Color.WHITE)
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color.WHITE, 3.5)
+	draw_circle(Vector2.ZERO, 7.0, Color.WHITE)

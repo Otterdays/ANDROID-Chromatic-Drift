@@ -19,12 +19,12 @@ signal signal_chain_completed(world_pos: Vector2)
 signal signal_powerup_collected(world_pos: Vector2, kind: int)
 
 const ARENA_SIZE: Vector2 = Vector2(1080.0, 1920.0)
-const MARGIN: float = 54.0
-const KEYBOARD_SPEED: float = 820.0
-const TAP_MAX_DIST: float = 26.0
-const TAP_MAX_TIME: float = 0.28
-const SKIM_RADIUS: float = 58.0
-const SHIFT_GRACE: float = 0.12
+const MARGIN: float = 70.0
+const KEYBOARD_SPEED: float = 900.0
+const TAP_MAX_DIST: float = 20.0
+const TAP_MAX_TIME: float = 0.20
+const SKIM_RADIUS: float = 46.0
+const SHIFT_GRACE: float = 0.09
 
 var _touch_active: bool = false
 var _touch_index: int = -1
@@ -62,7 +62,7 @@ func reset_player() -> void:
 
 
 func trigger_phase_pulse() -> void:
-	_pulse_radius = 28.0
+	_pulse_radius = 32.0
 	_pulse_alpha = 0.9
 
 
@@ -154,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _touch_active and drag.index == _touch_index:
 			_press_current_pos = drag.position
 			_velocity = _velocity.lerp(drag.relative * 14.0, 0.35)
-			position += drag.relative * 1.15
+			position += drag.relative * 1.08
 			_clamp_position()
 
 	elif event is InputEventMouseButton:
@@ -177,7 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _touch_active and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			_press_current_pos = mm.position
 			_velocity = _velocity.lerp(mm.relative * 14.0, 0.35)
-			position += mm.relative * 1.15
+			position += mm.relative * 1.08
 			_clamp_position()
 
 	elif event.is_action_pressed("ui_accept"):
@@ -193,7 +193,7 @@ func _trigger_phase_shift() -> void:
 
 func _clamp_position() -> void:
 	position.x = clampf(position.x, MARGIN, ARENA_SIZE.x - MARGIN)
-	position.y = clampf(position.y, 170.0, ARENA_SIZE.y - 140.0)
+	position.y = clampf(position.y, 220.0, ARENA_SIZE.y - 180.0)
 
 
 func _update_trail() -> void:
@@ -225,10 +225,10 @@ func _update_skim() -> void:
 		if rel.dot(hazard.velocity / vel_len) <= 0.0:
 			continue
 		if hazard.mark_near_miss():
-			var gained: int = 50 * Global.get_score_mult()
-			Global.add_score(50)
+			var gained: int = 75 * Global.get_score_mult()
+			Global.add_score(75)
 			Global.refresh_combo_timer()
-			Global.add_fever(14.0)
+			Global.add_fever(12.0)
 			Global.record_graze()
 			signal_skimmed.emit(global_position, hazard.channel, gained)
 
@@ -249,7 +249,7 @@ func _resolve_area(area: Area2D) -> void:
 				if Global.heal(1):
 					gained = 150 * Global.get_score_mult()
 					Global.add_score(150)
-					Global.add_fever(10.0)
+					Global.add_fever(8.0)
 				else:
 					Global.activate_magnet(4.0)
 					gained = 100 * Global.get_score_mult()
@@ -259,22 +259,22 @@ func _resolve_area(area: Area2D) -> void:
 				Global.activate_magnet(Global.MAGNET_DURATION)
 				gained = 100 * Global.get_score_mult()
 				Global.add_score(100)
-				Global.add_fever(8.0)
+				Global.add_fever(6.0)
 				Global.refresh_combo_timer()
 			PrismShard.KIND_CHRONO, PrismShard.KIND_NOVA:
-				gained = 50 * Global.get_score_mult()
-				Global.add_score(50)
+				gained = 75 * Global.get_score_mult()
+				Global.add_score(75)
 				Global.refresh_combo_timer()
 				signal_powerup_collected.emit(global_position, kind)
 			_:
 				gained = 100 * Global.get_score_mult()
 				Global.add_score(100)
 				Global.increment_combo()
-				Global.add_fever(16.0)
+				Global.add_fever(14.0)
 				if chain_id >= 0 and Global.register_chain_shard(chain_id):
-					Global.add_flat_score(250)
-					Global.increment_combo()
-					Global.add_fever(25.0)
+					Global.add_flat_score(500)
+					Global.refresh_combo_timer()
+					Global.add_fever(20.0)
 					signal_chain_completed.emit(global_position)
 		signal_shard_collected.emit(global_position, kind, gained)
 		if area.has_method("collect"):
@@ -285,14 +285,14 @@ func _resolve_area(area: Area2D) -> void:
 		var hazard_channel: int = int(area.get("channel"))
 		if hazard_channel == Global.active_channel:
 			if area.has_method("mark_grazed") and area.mark_grazed():
-				var gained2: int = 25 * Global.get_score_mult()
-				Global.add_score(25)
+				var gained2: int = 40 * Global.get_score_mult()
+				Global.add_score(40)
 				Global.refresh_combo_timer()
 				Global.add_fever(10.0)
 				Global.record_graze()
 				signal_grazed.emit(global_position, hazard_channel, gained2)
 		elif _invuln_timer <= 0.0 and _shift_grace <= 0.0:
-			_invuln_timer = 1.15
+			_invuln_timer = 0.95
 			Global.apply_damage(1)
 			signal_damaged.emit()
 
@@ -306,26 +306,26 @@ func _draw() -> void:
 		var t: float = float(i + 1) / float(maxi(count, 1))
 		var local_pt: Vector2 = _trail_points[i] - position
 		var trail_col := ch_color
-		trail_col.a *= t * 0.42
-		draw_circle(local_pt, 17.0 * t, trail_col)
+		trail_col.a *= t * 0.48
+		draw_circle(local_pt, 19.0 * t, trail_col)
 		if i == count - 1 and count > 2:
 			var core_col := Color(1.0, 1.0, 1.0, 0.35 * t)
-			draw_circle(local_pt, 7.0 * t, core_col)
+			draw_circle(local_pt, 8.0 * t, core_col)
 
 	# Phase-shift shockwave ring
 	if _pulse_alpha > 0.0:
 		var ring_col := ch_color
 		ring_col.a = _pulse_alpha
-		draw_arc(Vector2.ZERO, _pulse_radius, 0.0, TAU, 44, ring_col, 4.5)
+		draw_arc(Vector2.ZERO, _pulse_radius, 0.0, TAU, 36, ring_col, 5.0)
 		var white_ring := Color(1.0, 1.0, 1.0, _pulse_alpha * 0.5)
-		draw_arc(Vector2.ZERO, _pulse_radius * 0.82, 0.0, TAU, 44, white_ring, 2.0)
+		draw_arc(Vector2.ZERO, _pulse_radius * 0.82, 0.0, TAU, 36, white_ring, 2.0)
 
 	# Skim radius guide (dashed, rotates slowly)
 	if Global.is_playing and _invuln_timer <= 0.0:
-		var skim_col := Color(1.0, 1.0, 1.0, 0.16)
+		var skim_col := Color(1.0, 1.0, 1.0, 0.30)
 		for i in range(8):
 			var a0: float = _time * 0.8 + float(i) * TAU / 8.0
-			draw_arc(Vector2.ZERO, SKIM_RADIUS, a0, a0 + 0.42, 8, skim_col, 2.5)
+			draw_arc(Vector2.ZERO, SKIM_RADIUS, a0, a0 + 0.50, 8, skim_col, 3.0)
 
 	var body_col := ch_color
 
@@ -339,19 +339,19 @@ func _draw() -> void:
 	var pulse: float = 0.5 + 0.5 * sin(_time * 4.5)
 	for layer in range(3):
 		var halo := body_col
-		halo.a = 0.06 + float(layer) * 0.05
-		draw_circle(Vector2.ZERO, 62.0 - float(layer) * 12.0 + pulse * 3.0, halo)
+		halo.a = [0.05, 0.09, 0.14][layer]
+		draw_circle(Vector2.ZERO, 66.0 - float(layer) * 12.0 + pulse * 3.0, halo)
 
 	# Engine flame opposite motion (local -X after transform)
 	if speed > 140.0:
 		var flick: float = 1.0 + 0.3 * sin(_time * 34.0)
 		var flame_pts := PackedVector2Array([
-			Vector2(-26.0, -9.0),
-			Vector2(-52.0 * flick, 0.0),
-			Vector2(-26.0, 9.0),
+			Vector2(-28.0, -10.0),
+			Vector2(-60.0 * flick, 0.0),
+			Vector2(-28.0, 10.0),
 		])
 		var flame_col := body_col.lerp(Color.WHITE, 0.55)
-		flame_col.a = 0.8
+		flame_col.a = 0.85
 		draw_colored_polygon(flame_pts, flame_col)
 
 	# Rotating prism triangle + white inner triangle
@@ -359,14 +359,14 @@ func _draw() -> void:
 	var inner_pts := PackedVector2Array()
 	for i in range(3):
 		var a: float = _orbit_angle * 0.7 + float(i) * TAU / 3.0 - PI * 0.5
-		tri_pts.append(Vector2(cos(a), sin(a)) * 27.0)
+		tri_pts.append(Vector2(cos(a), sin(a)) * 31.0)
 		var a2: float = -_orbit_angle * 0.7 + float(i) * TAU / 3.0 - PI * 0.5
-		inner_pts.append(Vector2(cos(a2), sin(a2)) * 13.0)
+		inner_pts.append(Vector2(cos(a2), sin(a2)) * 15.0)
 	draw_colored_polygon(tri_pts, body_col)
 	draw_colored_polygon(inner_pts, Color(1.0, 1.0, 1.0, 0.9))
 
 	# Crisp shield ring
-	draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 40, body_col, 4.0)
+	draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 32, body_col, 5.0)
 
 	# Invulnerability: rotating dashed shield segments (steady, no blink --
 	# blinking confuses with phased/ghostly hazards).
@@ -374,25 +374,25 @@ func _draw() -> void:
 		var shield_col := Color(1.0, 1.0, 1.0, 0.85)
 		for i in range(3):
 			var sa: float = _time * 3.0 + float(i) * TAU / 3.0
-			draw_arc(Vector2.ZERO, 37.0, sa, sa + 1.15, 14, shield_col, 4.0)
+			draw_arc(Vector2.ZERO, 41.0, sa, sa + 1.15, 14, shield_col, 4.5)
 
 	# Channel pips: individually R/G/B colored; active is large w/ white ring,
 	# next-up is medium (teaches the cycle order at a glance).
 	for i in range(3):
 		var ang: float = _orbit_angle + (TAU / 3.0) * float(i)
-		var pip_pos := Vector2(cos(ang), sin(ang)) * 40.0
+		var pip_pos := Vector2(cos(ang), sin(ang)) * 47.0
 		var pip_col: Color = Global.get_channel_color(i)
-		var pip_r: float = 4.5
+		var pip_r: float = 5.5
 		if i == Global.active_channel:
-			pip_r = 7.5
-			draw_arc(pip_pos, 11.0, 0.0, TAU, 24, Color.WHITE, 2.5)
+			pip_r = 8.5
+			draw_arc(pip_pos, 13.0, 0.0, TAU, 20, Color.WHITE, 3.0)
 		elif i == Global.get_next_channel(Global.active_channel):
-			pip_r = 5.5
-			draw_arc(pip_pos, 9.5, 0.0, TAU, 24, pip_col, 2.0)
+			pip_r = 6.5
+			draw_arc(pip_pos, 11.0, 0.0, TAU, 20, pip_col, 2.5)
 		draw_circle(pip_pos, pip_r, pip_col)
 
 	# White core
-	draw_circle(Vector2.ZERO, 9.0, Color.WHITE)
-	draw_circle(Vector2.ZERO, 4.5, body_col)
+	draw_circle(Vector2.ZERO, 10.5, Color.WHITE)
+	draw_circle(Vector2.ZERO, 5.5, body_col)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

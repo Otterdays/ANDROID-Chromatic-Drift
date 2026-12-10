@@ -74,6 +74,14 @@ var _banner_fade_tween: Tween = null
 var _screen_tween: Tween = null
 
 var _channel_style: StyleBoxFlat = null
+var music: MusicBank = null
+var _fever_bar_bg: ColorRect = null
+var _fever_bar_fg: ColorRect = null
+var _restart_button: Button = null
+var _resume_button: Button = null
+var _restart_armed: bool = false
+var _restart_arm_t: float = 0.0
+var _toggle_by_key: Dictionary = {}
 
 # Code-built UI
 var _pause_button: Button = null
@@ -132,7 +140,10 @@ func _ready() -> void:
 	_channel_style.set_border_width_all(3)
 	_channel_style.set_corner_radius_all(16)
 
+	music = MusicBank.new()
+	add_child(music)
 	_build_code_ui()
+	($UILayer/GameOverOverlay/Margin/VBox as VBoxContainer).move_child(new_best_label, 2)
 	_style_existing_ui()
 	_active_color_smooth = Global.get_channel_color(Global.active_channel)
 	_refresh_hud()
@@ -157,7 +168,6 @@ func _neon_box(bg: Color, border: Color, bw: int = 3, radius: int = 22) -> Style
 
 
 func _style_button(b: Button, accent: Color, font_size: int, primary: bool = false) -> void:
-	b.focus_mode = Control.FOCUS_NONE
 	var bg: Color = accent.darkened(0.55) if primary else Color(0.04, 0.06, 0.14, 0.96)
 	b.add_theme_stylebox_override("normal", _neon_box(bg, accent.darkened(0.2)))
 	b.add_theme_stylebox_override("hover", _neon_box(bg.lightened(0.15), accent, 4))
@@ -234,6 +244,9 @@ func _make_toggle(parent: Node, text: String, key: String, initial: bool) -> Che
 	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(cb)
 	_style_button(cb, COL_GOLD, 32)
+	cb.set_meta("base_label", text)
+	cb.text = "%s: %s" % [text, "ON" if initial else "OFF"]
+	_toggle_by_key[key] = cb
 	cb.toggled.connect(_on_setting_toggled.bind(key))
 	return cb
 
@@ -244,12 +257,13 @@ func _build_code_ui() -> void:
 	_pause_button.text = "PAUSE"
 	_pause_button.anchor_left = 1.0
 	_pause_button.anchor_right = 1.0
-	_pause_button.offset_left = -264.0
-	_pause_button.offset_top = 164.0
-	_pause_button.offset_right = -36.0
-	_pause_button.offset_bottom = 260.0
+	_pause_button.offset_left = -276.0
+	_pause_button.offset_top = 160.0
+	_pause_button.offset_right = -24.0
+	_pause_button.offset_bottom = 272.0
 	hud.add_child(_pause_button)
-	_style_button(_pause_button, COL_SLATE, 26)
+	_style_button(_pause_button, COL_SLATE, 30)
+	_pause_button.focus_mode = Control.FOCUS_NONE
 	_pause_button.pressed.connect(_on_pause_button_pressed)
 
 	# Wave banner
@@ -283,6 +297,30 @@ func _build_code_ui() -> void:
 	_fever_label.visible = false
 	hud.add_child(_fever_label)
 
+	# Fever meter bar (fills toward FEVER, drains on decay)
+	_fever_bar_bg = ColorRect.new()
+	_fever_bar_bg.anchor_left = 0.5
+	_fever_bar_bg.anchor_right = 0.5
+	_fever_bar_bg.offset_left = -170.0
+	_fever_bar_bg.offset_top = 296.0
+	_fever_bar_bg.offset_right = 170.0
+	_fever_bar_bg.offset_bottom = 308.0
+	_fever_bar_bg.color = Color(0.05, 0.06, 0.12, 0.85)
+	_fever_bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fever_bar_bg.visible = false
+	hud.add_child(_fever_bar_bg)
+	_fever_bar_fg = ColorRect.new()
+	_fever_bar_fg.anchor_left = 0.5
+	_fever_bar_fg.anchor_right = 0.5
+	_fever_bar_fg.offset_left = -166.0
+	_fever_bar_fg.offset_top = 298.5
+	_fever_bar_fg.offset_right = 166.0
+	_fever_bar_fg.offset_bottom = 305.5
+	_fever_bar_fg.color = COL_GOLD
+	_fever_bar_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fever_bar_fg.visible = false
+	hud.add_child(_fever_bar_fg)
+
 	# Onboarding hint + skip
 	_ob_label = Label.new()
 	_ob_label.anchor_left = 0.0
@@ -291,7 +329,7 @@ func _build_code_ui() -> void:
 	_ob_label.anchor_bottom = 1.0
 	_ob_label.offset_left = 90.0
 	_ob_label.offset_top = -330.0
-	_ob_label.offset_right = -90.0
+	_ob_label.offset_right = -285.0
 	_ob_label.offset_bottom = -248.0
 	_ob_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ob_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -314,6 +352,7 @@ func _build_code_ui() -> void:
 	_ob_skip_button.offset_bottom = -248.0
 	hud.add_child(_ob_skip_button)
 	_style_button(_ob_skip_button, COL_SLATE, 24)
+	_ob_skip_button.focus_mode = Control.FOCUS_NONE
 	_ob_skip_button.visible = false
 	_ob_skip_button.pressed.connect(_finish_onboarding)
 
@@ -340,36 +379,32 @@ func _build_code_ui() -> void:
 	_pause_overlay = pause_parts[0] as PanelContainer
 	var pause_vbox: VBoxContainer = pause_parts[1] as VBoxContainer
 	_pause_score_label = _make_label(pause_vbox, "", 32, COL_SLATE)
-	var resume_b := _make_button(pause_vbox, "RESUME", 104.0, 42, COL_GOLD, true)
-	resume_b.pressed.connect(_on_resume_pressed)
-	var restart_b := _make_button(pause_vbox, "RESTART", 88.0, 34, COL_SLATE)
-	restart_b.pressed.connect(_on_restart_pressed)
+	_resume_button = _make_button(pause_vbox, "RESUME", 104.0, 42, COL_GOLD, true)
+	_resume_button.pressed.connect(_on_resume_pressed)
 	var pset_b := _make_button(pause_vbox, "SETTINGS", 88.0, 34, COL_SLATE)
 	pset_b.pressed.connect(_on_settings_pressed)
+	_restart_button = _make_button(pause_vbox, "RESTART", 88.0, 34, COL_DANGER)
+	_restart_button.pressed.connect(_on_restart_pressed)
 	var pmenu_b := _make_button(pause_vbox, "MAIN MENU (ABANDON RUN)", 88.0, 34, COL_DANGER)
 	pmenu_b.pressed.connect(_on_quit_to_menu_pressed)
-	_make_label(pause_vbox, "Quit abandons this run. Best score reverts to saved.", 24,
-		Color(0.75, 0.8, 0.95, 0.9))
+	_make_label(pause_vbox, "Leaving discards this run. It won't count toward your best.", 24,
+		Color(0.82, 0.86, 0.98, 1.0))
 
 	# How-to-play page
 	var how_parts: Array = _make_overlay("HOW TO PLAY", COL_SLATE)
 	_how_overlay = how_parts[0] as PanelContainer
 	var how_vbox: VBoxContainer = how_parts[1] as VBoxContainer
 	_make_label(how_vbox,
-		"DRAG anywhere to steer. Your thumb drives the core 1:1.\n\n"
-		+ "TAP (or SPACE / right-click) to shift phase:\n"
-		+ "RED triangle -> GREEN diamond -> BLUE circle.\n\n"
-		+ "Hazards are triple-coded: color + shape + letter.\n"
-		+ "HOLLOW dashed bar with YOUR shape = safe. Phase through it for a GRAZE bonus.\n"
-		+ "SOLID bar with a white border = danger. Skim its edge for a SKIM bonus, "
-		+ "but touching it costs 1 shield.\n\n"
-		+ "Collect prism diamonds to build combo up to x8 - but combo decays if "
-		+ "you stop collecting! Fill the FEVER meter with grazes and prisms to "
-		+ "double your score growth.\n\n"
-		+ "Every 5 waves a CHROMA GATE arrives: pick the lane that matches you, "
-		+ "or tap-shift in time. Powerups: + heal, horseshoe magnet, clock slow-mo, "
-		+ "star nova clears the screen.",
+		"DRAG anywhere to steer (WASD/arrows on desktop).\n"
+		+ "TAP, SPACE or right-click to shift: RED triangle -> GREEN diamond -> BLUE circle. A second-thumb tap also shifts.\n\n"
+		+ "HOLLOW dashed bar + YOUR shape = safe. Fly through it: GRAZE.\n"
+		+ "SOLID bar, white border = danger. Skim the edge: SKIM. Touch it: lose 1 shield.\n\n"
+		+ "Diamond prisms build COMBO up to x8 - it ticks down if you stop collecting. Grazes, skims and prisms fill FEVER; at 100% your multiplier doubles (max x10) for 5s.\n\n"
+		+ "Every 5th wave: CHROMA GATE - take the lane matching your shape, or tap-shift as it arrives.\n"
+		+ "Pickups: + shield, magnet horseshoe, chrono clock (slow-mo), nova star (clears hazards).",
 		28, Color(0.92, 0.94, 1.0, 0.95))
+	var replay_b := _make_button(how_vbox, "REPLAY TUTORIAL", 84.0, 32, COL_SLATE)
+	replay_b.pressed.connect(_on_replay_tutorial_pressed)
 	var how_back := _make_button(how_vbox, "BACK", 92.0, 36, COL_GOLD, true)
 	how_back.pressed.connect(_on_page_back_pressed)
 
@@ -378,11 +413,12 @@ func _build_code_ui() -> void:
 	_settings_overlay = set_parts[0] as PanelContainer
 	var set_vbox: VBoxContainer = set_parts[1] as VBoxContainer
 	_make_toggle(set_vbox, "SOUND FX", "sound", Global.sound_on)
+	_make_toggle(set_vbox, "MUSIC", "music", Global.music_on)
 	_make_toggle(set_vbox, "VIBRATION", "vibrate", Global.vibrate_on)
 	_make_toggle(set_vbox, "SCREEN SHAKE", "shake", Global.shake_on)
 	_make_toggle(set_vbox, "REDUCED FLASHING", "reduced_flash", Global.reduced_flash)
-	_make_toggle(set_vbox, "CHROMATIC SHADER (perf)", "shader", Global.shader_on)
-	_make_label(set_vbox, "Changes save instantly. Turn the shader off on older phones.",
+	_make_toggle(set_vbox, "CHROMATIC EFFECTS", "shader", Global.shader_on)
+	_make_label(set_vbox, "Changes save instantly. Effects off saves battery.",
 		24, Color(0.75, 0.8, 0.95, 0.9))
 	var set_back := _make_button(set_vbox, "BACK", 92.0, 36, COL_GOLD, true)
 	set_back.pressed.connect(_on_page_back_pressed)
@@ -393,7 +429,9 @@ func _build_code_ui() -> void:
 	var stats_vbox: VBoxContainer = stats_parts[1] as VBoxContainer
 	for i in range(7):
 		_stats_labels.append(_make_label(stats_vbox, "-", 31, Color(0.92, 0.94, 1.0)))
-	_reset_button = _make_button(stats_vbox, "RESET STATS", 88.0, 32, COL_DANGER)
+		_stats_labels[i].horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_make_label(stats_vbox, "Erases scores and totals. Settings stay.", 24, Color(0.75, 0.8, 0.95, 0.9))
+	_reset_button = _make_button(stats_vbox, "RESET PROGRESS", 88.0, 32, COL_DANGER)
 	_reset_button.pressed.connect(_on_reset_stats_pressed)
 	var stats_back := _make_button(stats_vbox, "BACK", 92.0, 36, COL_GOLD, true)
 	stats_back.pressed.connect(_on_page_back_pressed)
@@ -403,6 +441,7 @@ func _style_existing_ui() -> void:
 	_style_panel(title_overlay, COL_GOLD)
 	_style_panel(game_over_overlay, COL_DANGER)
 	_style_button(start_button, COL_GOLD, 44, true)
+	final_score_label.add_theme_font_size_override("font_size", 72)
 	_style_button(retry_button, COL_GOLD, 44, true)
 
 
@@ -411,6 +450,10 @@ func _style_existing_ui() -> void:
 # --------------------------------------------------------------------------
 
 func _hide_pages() -> void:
+	if _reset_armed:
+		_reset_armed = false
+		if _reset_button:
+			_reset_button.text = "RESET PROGRESS"
 	if _how_overlay:
 		_how_overlay.visible = false
 	if _settings_overlay:
@@ -473,13 +516,14 @@ func _show_menu() -> void:
 	spawner.reset_spawner()
 	player.reset_player()
 	fx.clear_all()
-	title_best_label.text = "BEST %s | WAVE %d" % [_fmt(Global.high_score), Global.best_wave]
+	title_best_label.text = ("BEST %s | WAVE %d" % [_fmt(Global.high_score), Global.best_wave]) if Global.high_score > 0 else "NO RUNS YET"
 	_refresh_daily_button()
 	_refresh_stats_labels()
 	_show_screen(Screen.MENU)
 	_attract_spawn_t = 0.4
 	_menu_channel_t = 0.0
 	_panel_in(title_overlay)
+	start_button.grab_focus.call_deferred()
 
 
 func _start_game(daily: bool = false) -> void:
@@ -522,10 +566,12 @@ func _set_paused(on: bool) -> void:
 			return
 		Global.is_paused = true
 		_screen = Screen.PAUSED
-		_pause_score_label.text = "SCORE %s | WAVE %d" % [_fmt(Global.score), Global.level]
+		_pause_score_label.text = "SCORE %s | WAVE %d | BEST %s" % [_fmt(Global.score), Global.level, _fmt(Global.high_score)]
 		_pause_overlay.visible = true
 		_pause_button.visible = false
 		_panel_in(_pause_overlay)
+		if _resume_button:
+			_resume_button.grab_focus.call_deferred()
 		sfx.play_click()
 	else:
 		if _screen != Screen.PAUSED:
@@ -534,6 +580,9 @@ func _set_paused(on: bool) -> void:
 		_screen = Screen.PLAYING
 		_pause_overlay.visible = false
 		_pause_button.visible = true
+		if _restart_armed:
+			_restart_armed = false
+			_restart_button.text = "RESTART"
 		sfx.play_click()
 
 
@@ -584,7 +633,7 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	_graze_pitch = lerpf(_graze_pitch, 1.0, delta * 1.8)
 
-	_drift_pulse = maxf(_drift_pulse - delta * 26.0, 0.0)
+	_drift_pulse = maxf(_drift_pulse - delta * 38.0, 0.0)
 	_flash_amount = maxf(_flash_amount - delta * 4.5, 0.0)
 
 	# Trauma shake on the whole world
@@ -600,34 +649,34 @@ func _process(delta: float) -> void:
 	if Global.shader_on:
 		var mat := shader_rect.material as ShaderMaterial
 		if mat:
-			var base_drift: float = minf(1.5 + float(Global.level - 1) * 0.45, 5.0)
+			var base_drift: float = minf(1.2 + float(Global.level - 1) * 0.35, 4.0)
 			if _screen == Screen.MENU:
-				base_drift += 3.0 + sin(_elapsed * 1.4) * 1.2
+				base_drift += 2.0 + sin(_elapsed * 1.4) * 0.8
 			var pulse_eff: float = _drift_pulse * (0.4 if Global.reduced_flash else 1.0)
-			mat.set_shader_parameter("drift_strength", minf(base_drift + pulse_eff, 9.0))
+			mat.set_shader_parameter("drift_strength", minf(base_drift + pulse_eff, 7.0))
 			mat.set_shader_parameter("active_channel", Global.active_channel)
 			var flash_eff: float = _flash_amount * (0.15 if Global.reduced_flash else 1.0)
 			mat.set_shader_parameter("flash_amount", flash_eff)
-			mat.set_shader_parameter("glitch_amount", flash_eff)
+			mat.set_shader_parameter("glitch_amount", flash_eff * 0.6)
 			mat.set_shader_parameter("flash_tint",
 				Vector3(_flash_tint.r, _flash_tint.g, _flash_tint.b))
 			var target_col: Color = Global.get_channel_color(Global.active_channel)
 			_active_color_smooth = _active_color_smooth.lerp(target_col, clampf(delta * 8.0, 0.0, 1.0))
 			mat.set_shader_parameter("active_color",
 				Vector3(_active_color_smooth.r, _active_color_smooth.g, _active_color_smooth.b))
-			mat.set_shader_parameter("tint_amount", minf(0.06 + pulse_eff * 0.01, 0.18))
-			mat.set_shader_parameter("vignette_strength", 0.35)
+			mat.set_shader_parameter("tint_amount", minf(0.045 + pulse_eff * 0.008, 0.12))
+			mat.set_shader_parameter("vignette_strength", 0.24)
 			var danger_target: float = 1.0 if (Global.is_playing and Global.hp == 1) else 0.0
 			_danger_smooth = lerpf(_danger_smooth, danger_target, clampf(delta * 4.0, 0.0, 1.0))
 			mat.set_shader_parameter("danger_pulse", _danger_smooth)
 			var fever_target: float = 1.0 if Global.fever_active else 0.0
 			_fever_smooth = lerpf(_fever_smooth, fever_target, clampf(delta * 3.0, 0.0, 1.0))
 			mat.set_shader_parameter("fever_glow", _fever_smooth)
-			var lines_target: float = 0.25 if _screen == Screen.MENU else 0.0
+			var lines_target: float = 0.15 if _screen == Screen.MENU else 0.0
 			if Global.fever_active:
-				lines_target = 0.85
+				lines_target = 0.55
 			elif Global.level >= 4 and Global.is_playing:
-				lines_target = 0.3
+				lines_target = 0.18
 			_speed_lines_val = lerpf(_speed_lines_val, lines_target, clampf(delta * 3.0, 0.0, 1.0))
 			mat.set_shader_parameter("speed_lines", _speed_lines_val)
 
@@ -658,7 +707,7 @@ func _process(delta: float) -> void:
 		_survival_acc += delta
 		if _survival_acc >= 1.0:
 			_survival_acc -= 1.0
-			Global.add_score(10)
+			Global.add_flat_score(10)
 		if Global.combo > 1:
 			combo_label.text = "x%d COMBO %.1fs" % [Global.combo, maxf(Global.combo_time_left, 0.0)]
 			combo_label.visible = true
@@ -671,14 +720,32 @@ func _process(delta: float) -> void:
 
 	_fever_label.visible = Global.fever_active and _screen == Screen.PLAYING
 	if _fever_label.visible:
+		_fever_label.text = "FEVER x%d!" % Global.get_score_mult()
 		_fever_label.modulate.a = 0.75 + 0.25 * sin(_elapsed * 10.0)
+	var show_fever_bar: bool = _screen == Screen.PLAYING and (Global.fever_active or Global.fever_meter > 1.0)
+	_fever_bar_bg.visible = show_fever_bar
+	_fever_bar_fg.visible = show_fever_bar
+	if show_fever_bar:
+		_fever_bar_fg.scale.x = 1.0 if Global.fever_active else clampf(Global.fever_meter / 100.0, 0.0, 1.0)
+		if Global.fever_active:
+			_fever_bar_fg.color = COL_GOLD.lerp(Color.WHITE, 0.5 + 0.5 * sin(_elapsed * 10.0))
+		else:
+			_fever_bar_fg.color = COL_GOLD
+	if music:
+		music.set_mode(_screen != Screen.PLAYING, Global.fever_active)
 
 	if _reset_armed:
 		_reset_arm_t -= delta
 		if _reset_arm_t <= 0.0:
 			_reset_armed = false
 			if _reset_button:
-				_reset_button.text = "RESET STATS"
+				_reset_button.text = "RESET PROGRESS"
+	if _restart_armed:
+		_restart_arm_t -= delta
+		if _restart_arm_t <= 0.0:
+			_restart_armed = false
+			if _restart_button:
+				_restart_button.text = "RESTART"
 
 
 # --------------------------------------------------------------------------
@@ -686,8 +753,9 @@ func _process(delta: float) -> void:
 # --------------------------------------------------------------------------
 
 func _add_trauma(amount: float) -> void:
-	var amt: float = amount if Global.shake_on else amount * 0.22
-	_trauma = clampf(_trauma + amt, 0.0, 1.0)
+	if not Global.shake_on:
+		return
+	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 
 
 func _apply_time_scale(scale_value: float, duration: float) -> void:
@@ -742,14 +810,14 @@ func _show_toast(message: String, col: Color, priority: bool = false) -> void:
 	if not priority and _elapsed < _toast_lock_until:
 		return
 	if priority:
-		_toast_lock_until = _elapsed + 0.8
+		_toast_lock_until = _elapsed + 1.2
 	toast_label.text = message
 	toast_label.add_theme_color_override("font_color", col)
 	toast_label.modulate.a = 1.0
 	if _toast_tween and _toast_tween.is_valid():
 		_toast_tween.kill()
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(0.5)
+	_toast_tween.tween_interval(clampf(0.4 + float(message.length()) * 0.035, 0.6, 1.6))
 	_toast_tween.tween_property(toast_label, "modulate:a", 0.0, 0.45)
 
 
@@ -834,8 +902,8 @@ func _on_channel_changed(new_channel: int) -> void:
 
 func _on_fever_changed(active: bool) -> void:
 	if active and Global.is_playing:
-		_show_toast("FEVER! SCORE x2 SPEED", COL_GOLD, true)
-		_drift_pulse = maxf(_drift_pulse, 8.0)
+		_show_toast("FEVER! SCORE x%d" % Global.get_score_mult(), COL_GOLD, true)
+		_drift_pulse = maxf(_drift_pulse, 6.0)
 		fx.ring(player.global_position, COL_GOLD, 300.0, 0.6, 6.0)
 		fx.burst(player.global_position, COL_GOLD, 26, 420.0, 0.6, 5.0)
 		sfx.play_fever()
@@ -843,7 +911,7 @@ func _on_fever_changed(active: bool) -> void:
 
 func _on_magnet_changed(active: bool) -> void:
 	if active and Global.is_playing:
-		_show_toast("MAGNET ACTIVE", Color(0.55, 0.65, 1.0))
+		_show_toast("MAGNET ACTIVE", Color(0.55, 0.65, 1.0), true)
 
 
 # --------------------------------------------------------------------------
@@ -851,7 +919,7 @@ func _on_magnet_changed(active: bool) -> void:
 # --------------------------------------------------------------------------
 
 func _on_player_phase_shifted(new_channel: int) -> void:
-	_drift_pulse = maxf(_drift_pulse, 10.0)
+	_drift_pulse = maxf(_drift_pulse, 7.0)
 	_flash_amount = maxf(_flash_amount, 0.3)
 	_flash_tint = Global.get_channel_color(new_channel)
 	_add_trauma(0.12)
@@ -866,7 +934,7 @@ func _on_player_phase_shifted(new_channel: int) -> void:
 func _on_player_damaged() -> void:
 	_add_trauma(1.0)
 	_apply_time_scale(0.15, 0.07)
-	_drift_pulse = maxf(_drift_pulse, 12.0)
+	_drift_pulse = maxf(_drift_pulse, 9.0)
 	_flash_amount = maxf(_flash_amount, 0.55)
 	_flash_tint = Color(1.0, 0.3, 0.35)
 	var col: Color = Global.get_channel_color(Global.active_channel)
@@ -874,14 +942,17 @@ func _on_player_damaged() -> void:
 	fx.burst(player.global_position, col, 14, 340.0, 0.45, 4.5)
 	fx.ring(player.global_position, Color(1.0, 0.3, 0.4), 190.0, 0.5, 6.0)
 	fx.popup(player.global_position, "-1 SHIELD", Color(1.0, 0.35, 0.45))
-	_show_toast("SIGNAL HIT!", Color(1.0, 0.3, 0.4), true)
+	if Global.hp == 1 and Global.is_playing:
+		_show_toast("LAST SHIELD!", Color(1.0, 0.3, 0.4), true)
 	sfx.play_hurt()
+	if music:
+		music.duck()
 	_graze_pitch = 1.0
 
 
 func _on_player_grazed(pos: Vector2, channel: int, gained: int) -> void:
 	var col: Color = Global.get_channel_color(channel)
-	_drift_pulse = maxf(_drift_pulse, 5.0)
+	_drift_pulse = maxf(_drift_pulse, 4.0)
 	fx.burst(pos, col, 12, 270.0, 0.4, 4.0)
 	fx.popup(pos, "%s GRAZE +%d" % [Global.get_channel_tag(channel), gained], col)
 	_graze_pitch = minf(_graze_pitch + 0.06, 1.5)
@@ -904,7 +975,6 @@ func _on_shard_collected(pos: Vector2, kind: int, gained: int) -> void:
 	var label_text: String = "PRISM +%d" % gained
 	match kind:
 		PrismShard.KIND_HEAL:
-			label_text = "SHIELD +%d" % gained
 			sfx.play_heal()
 		PrismShard.KIND_MAGNET:
 			label_text = "MAGNET +%d" % gained
@@ -919,7 +989,7 @@ func _on_shard_collected(pos: Vector2, kind: int, gained: int) -> void:
 
 
 func _on_chain_completed(_pos: Vector2) -> void:
-	fx.popup(player.global_position + Vector2(0.0, -54.0), "CHAIN +250", COL_GOLD)
+	fx.popup(player.global_position + Vector2(0.0, -54.0), "CHAIN +500", COL_GOLD)
 	fx.ring(player.global_position, COL_GOLD, 210.0, 0.55, 5.5)
 	sfx.play_wave()
 
@@ -942,7 +1012,7 @@ func _on_powerup_collected(pos: Vector2, kind: int) -> void:
 
 
 func _on_wave_advanced(new_level: int) -> void:
-	_drift_pulse = maxf(_drift_pulse, 10.0)
+	_drift_pulse = maxf(_drift_pulse, 8.0)
 	_add_trauma(0.35)
 	_show_banner("WAVE %d" % new_level, Global.get_channel_color(Global.active_channel))
 	fx.ring(player.global_position, Global.get_channel_color(Global.active_channel),
@@ -958,7 +1028,7 @@ func _on_gate_started(tier: int) -> void:
 
 
 func _on_gate_cleared() -> void:
-	_show_banner("GATE CLEARED +500", COL_GOLD)
+	_show_banner("GATE CLEARED!", COL_GOLD)
 	fx.ring(player.global_position, COL_GOLD, 320.0, 0.7, 6.0)
 	fx.burst(player.global_position, COL_GOLD, 30, 460.0, 0.6, 5.0)
 	sfx.play_wave()
@@ -980,12 +1050,15 @@ func _on_game_over(final_score: int, is_new_best: bool) -> void:
 	spawner.reset_spawner()
 	player.visible = false
 	final_score_label.text = _fmt(final_score)
-	final_best_label.text = "BEST %s\nWAVE %d | GRAZE %d | PRISM %d\nTIME %s | MAX COMBO x%d" % [
-		_fmt(Global.high_score), Global.level, Global.run_grazes, Global.run_shards,
-		_fmt_time(int(Global.run_time)), Global.run_max_combo]
+	final_best_label.text = "BEST %s\nWAVE %d | TIME %s | MAX COMBO x%d\nGRAZES %d | PRISMS %d" % [
+		_fmt(Global.high_score), Global.level, _fmt_time(int(Global.run_time)), Global.run_max_combo,
+		Global.run_grazes, Global.run_shards]
+	if _run_daily:
+		final_best_label.text += "\nDAILY - %s" % _date_label(Global.current_run_date)
 	new_best_label.visible = is_new_best
 	_show_screen(Screen.GAMEOVER)
 	_panel_in(game_over_overlay)
+	retry_button.grab_focus.call_deferred()
 	sfx.play_gameover()
 
 
@@ -1006,6 +1079,14 @@ func _on_daily_pressed() -> void:
 
 
 func _on_restart_pressed() -> void:
+	if not _restart_armed:
+		_restart_armed = true
+		_restart_arm_t = 3.0
+		_restart_button.text = "TAP AGAIN TO RESTART"
+		sfx.play_click()
+		return
+	_restart_armed = false
+	_restart_button.text = "RESTART"
 	_start_game(_run_daily)
 
 
@@ -1044,6 +1125,12 @@ func _on_page_back_pressed() -> void:
 	_close_page()
 
 
+func _on_replay_tutorial_pressed() -> void:
+	Global.seen_onboarding = false
+	_close_page()
+	_start_game(false)
+
+
 func _on_setting_toggled(on: bool, key: String) -> void:
 	match key:
 		"sound":
@@ -1056,6 +1143,11 @@ func _on_setting_toggled(on: bool, key: String) -> void:
 			Global.reduced_flash = on
 		"shader":
 			Global.shader_on = on
+		"music":
+			Global.music_on = on
+	var cb: CheckButton = _toggle_by_key.get(key) as CheckButton
+	if cb:
+		cb.text = "%s: %s" % [String(cb.get_meta("base_label")), "ON" if on else "OFF"]
 	Global.save_progress()
 	if key == "sound" and on:
 		sfx.play_click()
@@ -1067,8 +1159,10 @@ func _refresh_stats_labels() -> void:
 	_stats_labels[0].text = "BEST SCORE  %s" % _fmt(Global.high_score)
 	_stats_labels[1].text = "BEST WAVE  %d" % Global.best_wave
 	_stats_labels[2].text = "RUNS  %d" % Global.total_runs
-	_stats_labels[3].text = "DAILIES  %d  |  DAILY BEST  %s" % [
+	_stats_labels[3].text = "DAILY RUNS  %d  |  BEST  %s" % [
 		Global.daily_runs, _fmt(Global.best_daily_score)]
+	if Global.last_daily_date != "":
+		_stats_labels[3].text += "  (%s)" % _date_label(Global.last_daily_date)
 	_stats_labels[4].text = "GRAZES  %s" % _fmt(Global.total_grazes)
 	_stats_labels[5].text = "PRISMS  %s" % _fmt(Global.total_shards)
 	_stats_labels[6].text = "TIME DRIFTED  %s" % _fmt_time(Global.total_time_sec)
@@ -1082,10 +1176,10 @@ func _on_reset_stats_pressed() -> void:
 		sfx.play_click()
 		return
 	_reset_armed = false
-	_reset_button.text = "RESET STATS"
+	_reset_button.text = "RESET PROGRESS"
 	Global.reset_stats()
 	_refresh_stats_labels()
-	title_best_label.text = "BEST %s | WAVE %d" % [_fmt(Global.high_score), Global.best_wave]
+	title_best_label.text = ("BEST %s | WAVE %d" % [_fmt(Global.high_score), Global.best_wave]) if Global.high_score > 0 else "NO RUNS YET"
 	sfx.play_click()
 
 
@@ -1093,6 +1187,8 @@ func _on_copy_score_pressed() -> void:
 	var txt: String = "CHROMATIC DRIFT - SCORE %s | WAVE %d (BEST %s) | GRAZES %d | PRISMS %d #ChromaticDrift" % [
 		_fmt(Global.score), Global.level, _fmt(Global.high_score),
 		Global.run_grazes, Global.run_shards]
+	if _run_daily:
+		txt = txt.replace(" #ChromaticDrift", " | DAILY %s #ChromaticDrift" % _date_label(Global.current_run_date))
 	DisplayServer.clipboard_set(txt)
 	_copy_button.text = "COPIED!"
 	sfx.play_click()
@@ -1107,7 +1203,7 @@ func _refresh_daily_button() -> void:
 	var today: String = _today()
 	var label_text: String = "DAILY - %s" % _date_label(today)
 	if Global.last_daily_date == today:
-		label_text += " | BEST %s" % _fmt(Global.best_daily_score)
+		label_text += " | DONE - BEST %s" % _fmt(Global.best_daily_score)
 	_daily_button.text = label_text
 
 
@@ -1160,11 +1256,11 @@ func _finish_onboarding() -> void:
 func _ob_set_text() -> void:
 	match _ob_step:
 		0:
-			_ob_label.text = "STEP 1/3 - Drag anywhere to steer the core."
+			_ob_label.text = "1/3 - DRAG anywhere to steer the core."
 		1:
-			_ob_label.text = "STEP 2/3 - Quick tap to shift phase: RED triangle -> GREEN diamond -> BLUE circle."
+			_ob_label.text = "2/3 - TAP to shift phase:\nRED triangle -> GREEN diamond -> BLUE circle"
 		2:
-			_ob_label.text = "STEP 3/3 - Pass through the HOLLOW bar matching your shape to graze safely."
+			_ob_label.text = "3/3 - Fly through the matching HOLLOW bar to graze."
 
 
 func _poll_onboarding(delta: float) -> void:

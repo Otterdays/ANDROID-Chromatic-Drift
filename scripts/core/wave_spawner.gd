@@ -15,11 +15,11 @@ const HAZARD_SCENE: PackedScene = preload("res://scenes/entities/hazard_bar.tscn
 const SHARD_SCENE: PackedScene = preload("res://scenes/entities/prism_shard.tscn")
 
 const ARENA_WIDTH: float = 1080.0
-const WAVE_DURATION: float = 10.0
+const WAVE_DURATION: float = 12.0
 
 var _spawn_timer: float = 0.8
 var _shard_timer: float = 2.6
-var _powerup_timer: float = 8.0
+var _powerup_timer: float = 12.0
 var _wave_timer: float = 0.0
 var _last_roll: int = -1
 var _opener_stage: int = 0
@@ -33,7 +33,7 @@ var _chain_seq: int = 0
 func reset_spawner() -> void:
 	_spawn_timer = 0.9
 	_shard_timer = 3.0
-	_powerup_timer = 8.0
+	_powerup_timer = 12.0
 	_wave_timer = 0.0
 	_last_roll = -1
 	_opener_stage = 0
@@ -46,11 +46,11 @@ func reset_spawner() -> void:
 
 
 func _speed() -> float:
-	return minf(300.0 + float(Global.level - 1) * 24.0, 560.0)
+	return minf(290.0 + float(Global.level - 1) * 22.0, 540.0)
 
 
 func _interval() -> float:
-	return maxf(1.35 - float(Global.level - 1) * 0.08, 0.72)
+	return maxf(1.45 - float(Global.level - 1) * 0.07, 0.85)
 
 
 func _shard_speed() -> float:
@@ -64,7 +64,7 @@ func clear_hazards() -> int:
 			child.queue_free()
 			cleared += 1
 	if cleared > 0:
-		Global.add_flat_score(cleared * 10)
+		Global.add_flat_score(cleared * 25)
 	return cleared
 
 
@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 		_wave_timer -= WAVE_DURATION
 		Global.level += 1
 		Global.signal_level_changed.emit(Global.level)
-		Global.add_flat_score(250)
+		Global.add_flat_score(250 + (Global.level - 1) * 50)
 		signal_wave_advanced.emit(Global.level)
 		if Global.level % 5 == 0 and not _boss_active:
 			_start_boss()
@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 			_gates_left -= 1
 			if _gates_left <= 0:
 				_boss_active = false
-				Global.add_flat_score(500)
+				Global.add_flat_score(1000 + mini(maxi(Global.level / 5, 1), 6) * 250)
 				var cade: int = PrismShard.KIND_HEAL if Global.hp < Global.MAX_HP \
 					else PrismShard.KIND_MAGNET
 				_spawn_shard_at(Vector2(540.0, -60.0),
@@ -99,19 +99,19 @@ func _process(delta: float) -> void:
 				signal_gate_cleared.emit()
 			else:
 				var tier_now: int = maxi(Global.level / 5, 1)
-				_boss_timer = clampf(2.3 - float(tier_now) * 0.12, 1.6, 2.3)
+				_boss_timer = clampf(2.6 - float(tier_now) * 0.15, 2.0, 2.6)
 		return
 
 	# --- Scripted opener (teach chain, graze gate, dodge) ---
 	if _opener_stage < 3:
 		_opener_timer += delta
-		if _opener_stage == 0 and _opener_timer >= 0.7:
+		if _opener_stage == 0 and _opener_timer >= 1.0:
 			_spawn_shard_chain(0, 540.0)
 			_opener_stage = 1
-		elif _opener_stage == 1 and _opener_timer >= 1.9:
+		elif _opener_stage == 1 and _opener_timer >= 3.4:
 			_spawn_triple_gate(_speed(), Global.active_channel)
 			_opener_stage = 2
-		elif _opener_stage == 2 and _opener_timer >= 4.8:
+		elif _opener_stage == 2 and _opener_timer >= 6.4:
 			var danger_ch: int = (Global.active_channel + 1) % 3
 			_spawn_hazard(danger_ch, Vector2(540.0, -40.0),
 				Vector2(0.0, _speed()), Vector2(540.0, 36.0))
@@ -125,16 +125,16 @@ func _process(delta: float) -> void:
 
 	_shard_timer -= delta
 	if _shard_timer <= 0.0:
-		if randf() < 0.35:
+		if randf() < 0.28:
 			_spawn_shard_chain(-1, randf_range(220.0, 860.0))
 		else:
 			_spawn_shard()
-		_shard_timer = randf_range(3.2, 4.6)
+		_shard_timer = randf_range(3.6, 5.2)
 
 	_powerup_timer -= delta
 	if _powerup_timer <= 0.0:
 		_spawn_powerup()
-		_powerup_timer = randf_range(15.0, 21.0)
+		_powerup_timer = randf_range(18.0, 26.0)
 
 
 func _start_boss() -> void:
@@ -143,13 +143,13 @@ func _start_boss() -> void:
 			child.queue_free()
 	_boss_active = true
 	_gates_left = 3
-	_boss_timer = 1.1
+	_boss_timer = 1.6
 	signal_gate_started.emit(maxi(Global.level / 5, 1))
 
 
 func _spawn_gate() -> void:
 	var tier: int = maxi(Global.level / 5, 1)
-	var speed: float = minf(340.0 + float(tier) * 30.0, 520.0)
+	var speed: float = minf(330.0 + float(tier) * 25.0, 480.0)
 	var lane: int = _spawn_triple_gate(speed, Global.active_channel)
 	var lane_x: float = 180.0 + float(lane) * 360.0
 	_spawn_shard_at(Vector2(lane_x, -340.0), Vector2(0.0, speed * 0.95),
@@ -222,9 +222,9 @@ func _spawn_next_pattern() -> void:
 			var left_x: float = randf_range(300.0, 400.0)
 			var right_x: float = randf_range(680.0, 780.0)
 			var k2: int = 1 if Global.level >= 4 and randf() < 0.4 else 0
-			_spawn_hazard(ch1, Vector2(left_x, -40.0), Vector2(0.0, speed * 1.1),
+			_spawn_hazard(ch1, Vector2(left_x, -40.0), Vector2(0.0, speed * 1.05),
 				Vector2(340.0, 34.0))
-			_spawn_hazard(ch2, Vector2(right_x, -180.0), Vector2(0.0, speed * 1.1),
+			_spawn_hazard(ch2, Vector2(right_x, -180.0), Vector2(0.0, speed * 1.05),
 				Vector2(340.0, 34.0), k2)
 		2:
 			if Global.level >= 3 and randf() < 0.5:
@@ -288,7 +288,7 @@ func _spawn_next_pattern() -> void:
 			for i in range(2):
 				var rx: float = 180.0 + float(lanes[i]) * 360.0
 				_spawn_hazard(lanes[i] % 3, Vector2(rx, -40.0 - float(i) * 210.0),
-					Vector2(0.0, speed * 1.3), Vector2(280.0, 34.0))
+					Vector2(0.0, speed * 1.18), Vector2(280.0, 34.0))
 
 
 func _spawn_hazard(p_channel: int, p_pos: Vector2, p_vel: Vector2, p_size: Vector2,
@@ -314,7 +314,7 @@ func _spawn_shard() -> void:
 	var roll: float = randf()
 	if roll < 0.13 and Global.hp < Global.MAX_HP:
 		kind = PrismShard.KIND_HEAL
-	elif roll < 0.23:
+	elif roll < 0.19:
 		kind = PrismShard.KIND_MAGNET
 	_spawn_shard_at(Vector2(x, -40.0), Vector2(0.0, _shard_speed()), kind)
 

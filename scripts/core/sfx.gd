@@ -23,7 +23,7 @@ func _ready() -> void:
 	_streams["graze"] = _make_sweep(880.0, 1440.0, 0.11, 0.42)
 	_streams["shard"] = _make_sweep(1180.0, 1980.0, 0.16, 0.5)
 	_streams["heal"] = _make_sweep(660.0, 990.0, 0.22, 0.5)
-	_streams["hurt"] = _make_sweep(220.0, 65.0, 0.28, 0.65)
+	_streams["hurt"] = _make_hurt()
 	_streams["wave"] = _make_arpeggio([660.0, 880.0, 1320.0], 0.09, 0.45)
 	_streams["fever"] = _make_arpeggio([880.0, 1100.0, 1460.0, 1760.0], 0.07, 0.45)
 	_streams["gameover"] = _make_sweep(440.0, 110.0, 0.6, 0.5)
@@ -74,9 +74,25 @@ func _play(stream_name: String, pitch: float) -> void:
 		if not p.playing:
 			p.stream = _streams[stream_name]
 			p.pitch_scale = pitch * randf_range(0.98, 1.02)
-			p.volume_db = -8.0
+			p.volume_db = -11.0
 			p.play()
 			return
+
+
+func _make_hurt() -> AudioStreamWAV:
+	var frames: int = int(MIX_RATE * 0.28)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var phase: float = 0.0
+	for i in range(frames):
+		var t: float = float(i) / float(maxi(frames, 1))
+		var freq: float = lerpf(220.0, 65.0, t)
+		phase += TAU * freq / float(MIX_RATE)
+		var env: float = sin(PI * minf(t * 1.15, 1.0))
+		var noise: float = randf_range(-1.0, 1.0) * (1.0 - t) * 0.5
+		var sample: float = (sin(phase) * 0.7 + noise * 0.4) * 0.65 * env
+		data = _write_sample(data, i, sample)
+	return _wrap_stream(data)
 
 
 func _make_sweep(f0: float, f1: float, duration: float, volume: float) -> AudioStreamWAV:
