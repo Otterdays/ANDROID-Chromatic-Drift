@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="Chromatic Drift — neon arcade survival hero banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070A16"/>
+      <stop offset="50%" stop-color="#0E132B"/>
+      <stop offset="100%" stop-color="#090C1C"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="16%" cy="24%" r="52%">
+      <stop offset="0%" stop-color="#FF2E6B" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FF2E6B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowMint" cx="56%" cy="88%" r="45%">
+      <stop offset="0%" stop-color="#12F9A0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#12F9A0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="88%" cy="22%" r="50%">
+      <stop offset="0%" stop-color="#14C7FF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#14C7FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chromaBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF2E6B"/>
+      <stop offset="50%" stop-color="#12F9A0"/>
+      <stop offset="100%" stop-color="#14C7FF"/>
+    </linearGradient>
+    <pattern id="stars" width="90" height="90" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="22" r="1.2" fill="#E2E8F0" fill-opacity="0.28"/>
+      <circle cx="62" cy="14" r="0.9" fill="#14C7FF" fill-opacity="0.35"/>
+      <circle cx="42" cy="68" r="1.1" fill="#FFFFFF" fill-opacity="0.20"/>
+      <circle cx="78" cy="54" r="0.8" fill="#FF2E6B" fill-opacity="0.32"/>
+    </pattern>
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="1200" height="380" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <!-- Obsidian-indigo arcade canvas -->
+    <rect width="1200" height="380" fill="url(#bg)"/>
+    <rect width="1200" height="380" fill="url(#stars)"/>
+    <rect width="1200" height="380" fill="url(#glowRed)"/>
+    <rect width="1200" height="380" fill="url(#glowMint)"/>
+    <rect width="1200" height="380" fill="url(#glowCyan)"/>
+
+    <!-- Subtle perspective drift speed lines -->
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#14C7FF" stroke-opacity="0.06" stroke-width="1"/>
+    <line x1="0" y1="190" x2="1200" y2="190" stroke="#12F9A0" stroke-opacity="0.05" stroke-width="1"/>
+    <line x1="0" y1="306" x2="1200" y2="306" stroke="#FF2E6B" stroke-opacity="0.06" stroke-width="1"/>
+
+    <!-- Top chromatic prism bar -->
+    <rect x="0" y="0" width="1200" height="4" fill="url(#chromaBar)"/>
+
+    <!-- Left emblem: triple-coded prism core mark matching icon.svg -->
+    <g transform="translate(72, 114)">
+      <rect x="0" y="0" width="138" height="138" rx="28" fill="#0B0F22" stroke="url(#chromaBar)" stroke-width="2.5"/>
+      <!-- Triangle (R) with subtle chromatic offset -->
+      <polygon points="44,24 68,58 20,58" fill="none" stroke="#14C7FF" stroke-opacity="0.35" stroke-width="2" transform="translate(-2, 0)"/>
+      <polygon points="44,24 68,58 20,58" fill="#FF2E6B" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Diamond (G) -->
+      <polygon points="94,28 114,50 94,72 74,50" fill="none" stroke="#FF2E6B" stroke-opacity="0.35" stroke-width="2" transform="translate(2, 0)"/>
+      <polygon points="94,28 114,50 94,72 74,50" fill="#12F9A0" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Circle (B) -->
+      <circle cx="69" cy="96" r="19" fill="none" stroke="#12F9A0" stroke-opacity="0.35" stroke-width="2" transform="translate(-2, 1)"/>
+      <circle cx="69" cy="96" r="19" fill="#14C7FF" stroke="#FFFFFF" stroke-width="2.2"/>
+    </g>
+
+    <!-- Title with subtle chromatic aberration ghosting -->
+    <text x="247" y="168" fill="#FF2E6B" fill-opacity="0.32" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.4">
+      Chromatic Drift
+    </text>
+    <text x="251" y="168" fill="#14C7FF" fill-opacity="0.32" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.4">
+      Chromatic Drift
+    </text>
+    <text x="249" y="168" fill="#F8FAFC" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.4">
+      Chromatic Drift
+    </text>
+
+    <text x="250" y="210" fill="#CBD5E1" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="400">
+      One-thumb neon arcade: drift, shift shape, phase through bars, chase FEVER.
+    </text>
+
+    <!-- Channel-coded feature pills -->
+    <g transform="translate(250, 240)" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="0.4">
+      <rect x="0" y="0" width="118" height="32" rx="16" fill="#2A0F20" stroke="#FF2E6B" stroke-opacity="0.65"/>
+      <text x="59" y="21" text-anchor="middle" fill="#FF85AB">GODOT 4.3</text>
+
+      <rect x="130" y="0" width="144" height="32" rx="16" fill="#0B2921" stroke="#12F9A0" stroke-opacity="0.65"/>
+      <text x="202" y="21" text-anchor="middle" fill="#7BFCC8">GDSCRIPT 2.0</text>
+
+      <rect x="286" y="0" width="152" height="32" rx="16" fill="#0B2435" stroke="#14C7FF" stroke-opacity="0.65"/>
+      <text x="362" y="21" text-anchor="middle" fill="#82E3FF">VULKAN MOBILE</text>
+    </g>
+
+    <!-- Right sculptural motif: Triple-lane Chroma Gate -->
+    <g transform="translate(886, 78)">
+      <!-- Lane 1: RED hollow dashed phase gate (safe when matched) -->
+      <rect x="0" y="0" width="242" height="58" rx="14" fill="#180D1B" stroke="#FF2E6B" stroke-width="2.2" stroke-dasharray="10 6"/>
+      <polygon points="38,14 55,42 21,42" fill="none" stroke="#FF2E6B" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="74" y="24" width="116" height="10" rx="5" fill="#FF2E6B" fill-opacity="0.35"/>
+      <text x="214" y="35" text-anchor="middle" fill="#FF85AB" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="800">R</text>
+
+      <!-- Lane 2: GREEN solid hazard bar -->
+      <rect x="0" y="82" width="242" height="58" rx="14" fill="#09241D" stroke="#12F9A0" stroke-width="2.2"/>
+      <polygon points="38,94 54,111 38,128 22,111" fill="#12F9A0" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="74" y="106" width="116" height="10" rx="5" fill="#12F9A0" fill-opacity="0.72"/>
+      <text x="214" y="117" text-anchor="middle" fill="#7BFCC8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="800">G</text>
+
+      <!-- Lane 3: BLUE hollow dashed phase gate -->
+      <rect x="0" y="164" width="242" height="58" rx="14" fill="#0B1D2E" stroke="#14C7FF" stroke-width="2.2" stroke-dasharray="10 6"/>
+      <circle cx="38" cy="193" r="14" fill="none" stroke="#14C7FF" stroke-width="3"/>
+      <rect x="74" y="188" width="116" height="10" rx="5" fill="#14C7FF" fill-opacity="0.35"/>
+      <text x="214" y="199" text-anchor="middle" fill="#82E3FF" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="800">B</text>
+    </g>
+
+    <!-- Inner hairline border for clean light/dark GitHub framing -->
+    <rect x="1" y="1" width="1198" height="378" rx="23" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2"/>
+  </g>
+</svg>
